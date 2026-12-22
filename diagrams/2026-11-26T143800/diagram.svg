@@ -1,0 +1,383 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1350" viewBox="0 0 1840 1350">
+  <defs>
+    <!-- 柔和渐变背景与树冠/树干/土壤 -->
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6FAFF"/>
+      <stop offset="72%" stop-color="#F8FAF9"/>
+      <stop offset="100%" stop-color="#F4F1EA"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="52%" stop-color="#0F5288"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="crownBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DBEAFE" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#EFF6FF" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="crownGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CCFBF1" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#ECFDF5" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8D6E63"/>
+      <stop offset="50%" stop-color="#A1887F"/>
+      <stop offset="100%" stop-color="#795548"/>
+    </linearGradient>
+    <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFE7DA"/>
+      <stop offset="100%" stop-color="#E6DAC6"/>
+    </linearGradient>
+    <linearGradient id="goalBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="goalTeal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+    <linearGradient id="footerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <!-- 单个柔和卡片投影（画板原生支持） -->
+    <filter id="cardShadow">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- 1. 整体背景与大树氛围层 -->
+  <rect x="0" y="0" width="1840" height="1350" fill="url(#bgSky)"/>
+
+  <!-- 土壤弧形分层 -->
+  <path d="M 0 1012 Q 460 990 920 1006 Q 1380 1022 1840 1002 L 1840 1350 L 0 1350 Z" fill="url(#soilGrad)"/>
+  <path d="M 0 1012 Q 460 990 920 1006 Q 1380 1022 1840 1002" fill="none" stroke="#C8B69A" stroke-width="3"/>
+
+  <!-- 左右大树冠柔和云影 -->
+  <ellipse cx="315" cy="610" rx="305" ry="380" fill="url(#crownBlue)"/>
+  <ellipse cx="1525" cy="610" rx="305" ry="380" fill="url(#crownGreen)"/>
+
+  <!-- 树叶点缀（左蓝右绿有机叶片） -->
+  <path d="M 596 312 Q 622 284 644 310 Q 620 334 596 312 Z" fill="#93C5FD" opacity="0.68"/>
+  <path d="M 615 480 Q 642 456 660 482 Q 634 504 615 480 Z" fill="#60A5FA" opacity="0.52"/>
+  <path d="M 606 660 Q 632 636 650 662 Q 624 684 606 660 Z" fill="#93C5FD" opacity="0.45"/>
+  <path d="M 1244 312 Q 1218 284 1196 310 Q 1220 334 1244 312 Z" fill="#5EEAD4" opacity="0.68"/>
+  <path d="M 1225 480 Q 1198 456 1180 482 Q 1206 504 1225 480 Z" fill="#2DD4BF" opacity="0.52"/>
+  <path d="M 1234 660 Q 1208 636 1190 662 Q 1216 684 1234 660 Z" fill="#5EEAD4" opacity="0.45"/>
+
+  <!-- 中央大树主干剪影 -->
+  <path d="M 884 1030 C 892 940 895 760 896 560 C 896 420 895 360 920 330 C 945 360 944 420 944 560 C 945 760 948 940 956 1030 Z" fill="url(#trunkGrad)" opacity="0.32"/>
+
+  <!-- 树干向左树冠的流畅分支曲线 -->
+  <path d="M 685 456 C 635 456 635 366 585 366" fill="none" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 685 462 C 635 462 635 542 585 542" fill="none" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 685 468 C 635 468 635 718 585 718" fill="none" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 685 474 C 635 474 635 894 585 894" fill="none" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- 树干向右树冠的流畅分支曲线 -->
+  <path d="M 1155 456 C 1205 456 1205 366 1255 366" fill="none" stroke="#0D9488" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 1155 462 C 1205 462 1205 542 1255 542" fill="none" stroke="#0D9488" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 1155 468 C 1205 468 1205 718 1255 718" fill="none" stroke="#0D9488" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 1155 474 C 1205 474 1205 894 1255 894" fill="none" stroke="#0D9488" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- 地下树根向中央树干汇聚的曲线 -->
+  <path d="M 248 1064 C 248 1018 760 1018 890 960" fill="none" stroke="#9A7B56" stroke-width="3.2" stroke-dasharray="7 5"/>
+  <path d="M 675 1064 C 675 1020 845 1012 910 960" fill="none" stroke="#9A7B56" stroke-width="3.2" stroke-dasharray="7 5"/>
+  <path d="M 1102 1064 C 1102 1020 970 1012 935 960" fill="none" stroke="#9A7B56" stroke-width="3.2" stroke-dasharray="7 5"/>
+
+  <!-- 2. 顶部主标题横幅 -->
+  <rect x="45" y="20" width="1750" height="96" rx="20" fill="url(#headerGrad)" filter="url(#cardShadow)"/>
+  <text x="920" y="61" text-anchor="middle" font-size="28" font-weight="700" fill="#FFFFFF">双项目“大白话”学习知识树：小人形机器人 ＋ 视觉吹风机支架</text>
+  <text x="920" y="94" text-anchor="middle" font-size="15" fill="#E0F2FE">2 位 Python 程序员 × AI（Codex + GPT Astra）写代码 × 12 个月交付 · 读图方法：从底部树根往上爬，看到「停止线」就停手</text>
+
+  <!-- 图例胶囊条 -->
+  <rect x="330" y="130" width="1180" height="36" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <circle cx="385" cy="148" r="6.5" fill="#DC2626"/>
+  <text x="400" y="153" font-size="13.5" font-weight="700" fill="#1E293B">必吃透</text>
+  <text x="448" y="153" font-size="13" fill="#475569">（AI 最易瞎写，人必须懂直觉能抓错）</text>
+
+  <circle cx="745" cy="148" r="6.5" fill="#D97706"/>
+  <text x="760" y="153" font-size="13.5" font-weight="700" fill="#1E293B">会用会调</text>
+  <text x="822" y="153" font-size="13" fill="#475569">（会指挥 AI 改配置、看懂曲线指标）</text>
+
+  <circle cx="1115" cy="148" r="6.5" fill="#DC2626" fill-opacity="0.25" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="1130" y="153" font-size="13.5" font-weight="700" fill="#991B1B">剪枝不学</text>
+  <text x="1192" y="153" font-size="13" fill="#475569">（看着高大上但拖垮 2 人进度，见右下角）</text>
+
+  <!-- 3. 顶部三大结果/分工横标 -->
+  <!-- 左树冠交付目标 + 简约白色机器人矢量图标 -->
+  <rect x="45" y="182" width="540" height="80" rx="16" fill="url(#goalBlue)" filter="url(#cardShadow)"/>
+  <g transform="translate(64, 198)">
+    <rect x="2" y="8" width="24" height="18" rx="5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+    <line x1="14" y1="2" x2="14" y2="8" stroke="#FFFFFF" stroke-width="2.2"/>
+    <circle cx="14" cy="2" r="2" fill="#FFFFFF"/>
+    <circle cx="10" cy="17" r="2" fill="#FFFFFF"/>
+    <circle cx="18" cy="17" r="2" fill="#FFFFFF"/>
+  </g>
+  <text x="100" y="213" font-size="16.5" font-weight="700" fill="#FFFFFF">项目 1 交付：自定义小人形机器人 ＋《训练 SOP》</text>
+  <text x="68" y="244" font-size="13.5" fill="#DBEAFE">换壳 ≤10天 · 换电机 ≤5天 · 连续走 30 分钟不摔 · 摔倒自起 ≥80%</text>
+
+  <!-- 中央分工节奏牌 -->
+  <rect x="685" y="186" width="470" height="72" rx="16" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="920" y="215" text-anchor="middle" font-size="16" font-weight="700" fill="#1E293B">2 人错峰搭班 · 互为备份</text>
+  <text x="920" y="241" text-anchor="middle" font-size="13.5" fill="#475569">工程师 A 主爬左冠 · 工程师 B 主爬右冠 · 每月底互换盲测</text>
+
+  <!-- 右树冠交付目标 + 简约白色摄像头/追踪靶点矢量图标 -->
+  <rect x="1255" y="182" width="540" height="80" rx="16" fill="url(#goalTeal)" filter="url(#cardShadow)"/>
+  <g transform="translate(1274, 198)">
+    <circle cx="14" cy="15" r="11" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+    <circle cx="14" cy="15" r="4" fill="#FFFFFF"/>
+    <line x1="14" y1="1" x2="14" y2="5" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="14" y1="25" x2="14" y2="29" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="0" y1="15" x2="4" y2="15" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="24" y1="15" x2="28" y2="15" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+  <text x="1310" y="213" font-size="16.5" font-weight="700" fill="#FFFFFF">项目 2 交付：视觉追踪吹风机支架 ＋《开发 SOP》</text>
+  <text x="1278" y="244" font-size="13.5" fill="#CCFBF1">1~3m 认手/头发 · 误差 ≤±3° · 延迟 ≤150ms · 丢目标 0.5s 停转</text>
+
+  <!-- ================================================================== -->
+  <!-- 4. 中央树干：两项目共用的“物理底座”（从下往上：干1 → 干2 → 干3） -->
+  <!-- ================================================================== -->
+
+  <!-- 分叉指示牌（标准 Unicode → 箭头，绝无豆腐块） -->
+  <rect x="750" y="294" width="340" height="44" rx="22" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="920" y="322" text-anchor="middle" font-size="15" font-weight="700" fill="#92400E">爬完中央树干  →  兵分两路进树冠</text>
+
+  <!-- 向上连线箭头（树干内部） -->
+  <polyline points="920,378 920,338" fill="none" stroke="#92400E" stroke-width="3"/>
+  <polygon points="920,338 913,350 927,350" fill="#92400E"/>
+  <polyline points="920,582 920,552" fill="none" stroke="#8D6E63" stroke-width="3"/>
+  <polygon points="920,552 913,564 927,564" fill="#8D6E63"/>
+  <polyline points="920,786 920,756" fill="none" stroke="#8D6E63" stroke-width="3"/>
+  <polygon points="920,756 913,768 927,768" fill="#8D6E63"/>
+
+  <!-- 干 3：BAM 执行器建档 -->
+  <rect x="685" y="378" width="470" height="174" rx="16" fill="#FFFFFF" stroke="#B45309" stroke-width="2.2" filter="url(#cardShadow)"/>
+  <rect x="685" y="378" width="10" height="174" rx="5" fill="#D97706"/>
+  <text x="710" y="408" font-size="16.5" font-weight="700" fill="#78350F">干 3 · 给电机建“体检档案”（BAM）</text>
+  <rect x="1062" y="390" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1076" cy="402" r="4.5" fill="#DC2626"/>
+  <text x="1107" y="406" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="710" y="436" font-size="13.5" fill="#334155">大白话：真舵机低速卡顿、齿轮有间隙；自己搭摆锤</text>
+  <text x="710" y="458" font-size="13.5" fill="#334155">架测 5~10 颗电机录进电脑，两项目必选、尽量复用。</text>
+  <text x="710" y="488" font-size="13" font-weight="700" fill="#B45309">【停止线】看懂拟合误差图即可，不啃论文微分方程</text>
+  <rect x="708" y="504" width="430" height="34" rx="8" fill="#FFFBEB"/>
+  <text x="720" y="526" font-size="12.5" fill="#78350F">看啥课：本地 repos/bam + GitCode《BAM 辨识指南》</text>
+
+  <!-- 干 2：舵机、供电与硬件排障 -->
+  <rect x="685" y="582" width="470" height="174" rx="16" fill="#FFFFFF" stroke="#A1887F" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="685" y="582" width="10" height="174" rx="5" fill="#8D6E63"/>
+  <text x="710" y="612" font-size="16.5" font-weight="700" fill="#4E342E">干 2 · 舵机、供电与排障 ★易踩坑</text>
+  <rect x="1062" y="594" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1076" cy="606" r="4.5" fill="#DC2626"/>
+  <text x="1107" y="610" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="710" y="640" font-size="13.5" fill="#334155">大白话：分清飞特/Dynamixel 协议；会查电池掉电</text>
+  <text x="710" y="662" font-size="13.5" fill="#334155">重启、串口丢包、舵机过热卸力、吹风机强电干扰。</text>
+  <text x="710" y="692" font-size="13" font-weight="700" fill="#B45309">【停止线】会用万用表与日志找故障，不画电路板</text>
+  <rect x="708" y="708" width="430" height="34" rx="8" fill="#F5F5F4"/>
+  <text x="720" y="730" font-size="12.5" fill="#44403C">看啥课：本地《执行器选型.md》+ B站 江协科技串口</text>
+
+  <!-- 干 1：三维空间几何与方向 -->
+  <rect x="685" y="786" width="470" height="174" rx="16" fill="#FFFFFF" stroke="#A1887F" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="685" y="786" width="10" height="174" rx="5" fill="#8D6E63"/>
+  <text x="710" y="816" font-size="16.5" font-weight="700" fill="#4E342E">干 1 · 搞懂 3D 空间方向与坐标系</text>
+  <rect x="1062" y="798" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1076" cy="810" r="4.5" fill="#DC2626"/>
+  <text x="1107" y="814" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="710" y="844" font-size="13.5" fill="#334155">大白话：分清前后左右上下（右手系）和姿态四元数，</text>
+  <text x="710" y="866" font-size="13.5" fill="#334155">能心算关节转正数往哪动、一眼看出陀螺仪贴歪没。</text>
+  <text x="710" y="896" font-size="13" font-weight="700" fill="#B45309">【停止线】能查出装反/贴歪就停，不推李群李代数</text>
+  <rect x="708" y="912" width="430" height="34" rx="8" fill="#F5F5F4"/>
+  <text x="720" y="934" font-size="12.5" fill="#44403C">看啥课：B站 高翔《视觉SLAM十四讲》★只看第 3 讲★</text>
+
+  <!-- ================================================================== -->
+  <!-- 5. 左侧树冠：项目 1 —— 自定义小人形机器人（由下往上：1-1 → 1-4）    -->
+  <!-- ================================================================== -->
+
+  <!-- 左树冠向上箭头 -->
+  <polyline points="315,288 315,262" fill="none" stroke="#2563EB" stroke-width="3"/>
+  <polygon points="315,262 308,274 322,274" fill="#2563EB"/>
+  <polyline points="315,464 315,444" fill="none" stroke="#3B82F6" stroke-width="2.5"/>
+  <polygon points="315,444 309,454 321,454" fill="#3B82F6"/>
+  <polyline points="315,640 315,620" fill="none" stroke="#3B82F6" stroke-width="2.5"/>
+  <polygon points="315,620 309,630 321,630" fill="#3B82F6"/>
+  <polyline points="315,816 315,796" fill="none" stroke="#3B82F6" stroke-width="2.5"/>
+  <polygon points="315,796 309,806 321,806" fill="#3B82F6"/>
+
+  <!-- 枝 1-4：真机上机与多动作切换 -->
+  <rect x="45" y="288" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="45" y="288" width="10" height="156" rx="5" fill="#2563EB"/>
+  <text x="70" y="317" font-size="16.5" font-weight="700" fill="#1E3A8A">枝 1-4 · 搬上真机 ＋ 多动作切换 ★易踩坑</text>
+  <rect x="492" y="299" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="506" cy="311" r="4.5" fill="#DC2626"/>
+  <text x="537" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="70" y="344" font-size="13.5" fill="#334155">大白话：把练好的 ONNX“小脑”装上真机跑 50Hz；摔倒自动切起身，</text>
+  <text x="70" y="365" font-size="13.5" fill="#334155">挥手点头等简单动作直接用关键帧示教，不必费劲拿 AI 训。</text>
+  <text x="70" y="392" font-size="13" font-weight="700" fill="#1D4ED8">【停止线】换策略必重校 IMU、懂悬空检查与一键回退</text>
+  <rect x="68" y="405" width="500" height="28" rx="7" fill="#EFF6FF"/>
+  <text x="80" y="424" font-size="12.5" fill="#1E40AF">看啥课：本地 repos/microduck_rl_hd1910_custom + Studio 指南</text>
+
+  <!-- 枝 1-3：虚拟世界训狗学走路 -->
+  <rect x="45" y="464" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="45" y="464" width="10" height="156" rx="5" fill="#3B82F6"/>
+  <text x="70" y="493" font-size="16.5" font-weight="700" fill="#1E3A8A">枝 1-3 · 虚拟世界“训狗”学走路（mjlab）</text>
+  <rect x="484" y="475" width="84" height="24" rx="12" fill="#FEF3C7"/>
+  <circle cx="498" cy="487" r="4.5" fill="#D97706"/>
+  <text x="533" y="491" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">会用会调</text>
+  <text x="70" y="520" font-size="13.5" fill="#334155">大白话：电脑里同时跑 4000 个小人试错，调好加分/扣分规则，</text>
+  <text x="70" y="541" font-size="13.5" fill="#334155">再故意加重量/电量/摩擦随机干扰（DR），把机器人练皮实。</text>
+  <text x="70" y="568" font-size="13" font-weight="700" fill="#1D4ED8">【停止线】看懂曲线、会调奖励和干扰范围，不动默认 PPO 超参</text>
+  <rect x="68" y="581" width="500" height="28" rx="7" fill="#EFF6FF"/>
+  <text x="80" y="600" font-size="12.5" fill="#1E40AF">看啥课：Datawhale《Dive into Embodied AI》MicroDuck + 蘑菇书第5章</text>
+
+  <!-- 枝 1-2：关节防装反与多构型 -->
+  <rect x="45" y="640" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="45" y="640" width="10" height="156" rx="5" fill="#3B82F6"/>
+  <text x="70" y="669" font-size="16.5" font-weight="700" fill="#1E3A8A">枝 1-2 · 给关节上“防装反保险”（四层校验）</text>
+  <rect x="492" y="651" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="506" cy="663" r="4.5" fill="#DC2626"/>
+  <text x="537" y="667" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="70" y="696" font-size="13.5" fill="#334155">大白话：换外壳左右镜像最怕正反转搞反！用四层自动检查保证</text>
+  <text x="70" y="717" font-size="13.5" fill="#334155">电脑往前迈腿、真机绝不往后踢；主攻普通旋转关节（hinge）。</text>
+  <text x="70" y="744" font-size="13" font-weight="700" fill="#1D4ED8">【停止线】hinge 100% 自动过检；伸缩/球关节后期仅仿真试跑</text>
+  <rect x="68" y="757" width="500" height="28" rx="7" fill="#EFF6FF"/>
+  <text x="80" y="776" font-size="12.5" fill="#1E40AF">看啥课：小小白开源仓（MOTOR_SIGN / direction-check）+ 本地 tests/</text>
+
+  <!-- 枝 1-1：电脑里造数字双胞胎 -->
+  <rect x="45" y="816" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="45" y="816" width="10" height="156" rx="5" fill="#3B82F6"/>
+  <text x="70" y="845" font-size="16.5" font-weight="700" fill="#1E3A8A">枝 1-1 · 在电脑里造“数字双胞胎”（MuJoCo）</text>
+  <rect x="492" y="827" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="506" cy="839" r="4.5" fill="#DC2626"/>
+  <text x="537" y="843" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="70" y="872" font-size="13.5" fill="#334155">大白话：把结构方给的新外形 3D 图、实物称出的重量和重心、</text>
+  <text x="70" y="893" font-size="13.5" fill="#334155">简化碰撞块写进 MJCF 模型，保证仿真里站得稳、不穿模。</text>
+  <text x="70" y="920" font-size="13" font-weight="700" fill="#1D4ED8">【停止线】能徒手看懂 XML 查重量/限位错，不碰 C++ 底层求解器</text>
+  <rect x="68" y="933" width="500" height="28" rx="7" fill="#EFF6FF"/>
+  <text x="80" y="952" font-size="12.5" fill="#1E40AF">看啥课：古月居《MuJoCo 入门》+ 地瓜 MuJoCo 集 + onshape-to-robot</text>
+
+  <!-- ================================================================== -->
+  <!-- 6. 右侧树冠：项目 2 —— 视觉追踪吹风机支架（由下往上：2-1 → 2-4）    -->
+  <!-- ================================================================== -->
+
+  <!-- 右树冠向上箭头 -->
+  <polyline points="1525,288 1525,262" fill="none" stroke="#0D9488" stroke-width="3"/>
+  <polygon points="1525,262 1518,274 1532,274" fill="#0D9488"/>
+  <polyline points="1525,464 1525,444" fill="none" stroke="#14B8A6" stroke-width="2.5"/>
+  <polygon points="1525,444 1519,454 1531,454" fill="#14B8A6"/>
+  <polyline points="1525,640 1525,620" fill="none" stroke="#14B8A6" stroke-width="2.5"/>
+  <polygon points="1525,620 1519,630 1531,630" fill="#14B8A6"/>
+  <polyline points="1525,816 1525,796" fill="none" stroke="#14B8A6" stroke-width="2.5"/>
+  <polygon points="1525,796 1519,806 1531,806" fill="#14B8A6"/>
+
+  <!-- 枝 2-4：塞进开发板 + 独立安全刹车 -->
+  <rect x="1255" y="288" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="1255" y="288" width="10" height="156" rx="5" fill="#0D9488"/>
+  <text x="1280" y="317" font-size="16.5" font-weight="700" fill="#115E59">枝 2-4 · 塞进开发板 ＋ 独立安全刹车（RKNN）</text>
+  <rect x="1702" y="299" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1716" cy="311" r="4.5" fill="#DC2626"/>
+  <text x="1747" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="1280" y="344" font-size="13.5" fill="#334155">大白话：把视觉模型转成 RKNN 用芯片加速；看画面和转云台</text>
+  <text x="1280" y="365" font-size="13.5" fill="#334155">分两个线程跑互不卡顿；目标跑了 0.5 秒内自动停转防烫伤。</text>
+  <text x="1280" y="392" font-size="13" font-weight="700" fill="#0F766E">【停止线】核对量化掉点、保延迟 ≤150ms，不写底层 NPU 算子</text>
+  <rect x="1278" y="405" width="500" height="28" rx="7" fill="#F0FDFA"/>
+  <text x="1290" y="424" font-size="12.5" fill="#115E59">看啥课：野火《鲁班猫嵌入式 AI 实战指南》（图文 + B站 + 源码）</text>
+
+  <!-- 枝 2-3：云台稳准狠跟踪 + 防跳变 -->
+  <rect x="1255" y="464" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#2DD4BF" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="1255" y="464" width="10" height="156" rx="5" fill="#14B8A6"/>
+  <text x="1280" y="493" font-size="16.5" font-weight="700" fill="#115E59">枝 2-3 · 云台稳准狠跟踪 ＋ 防抖防跳 ★易踩坑</text>
+  <rect x="1702" y="475" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1716" cy="487" r="4.5" fill="#DC2626"/>
+  <text x="1747" y="491" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="1280" y="520" font-size="13.5" fill="#334155">大白话：经典 PID 调稳 + 死区消微抖 + 扛吹风机重力偏置 +</text>
+  <text x="1280" y="541" font-size="13.5" fill="#334155">BAM 低速防卡顿前馈；加上目标 ID 锁定，旁人路过绝不乱甩。</text>
+  <text x="1280" y="568" font-size="13" font-weight="700" fill="#0F766E">【停止线】调到肉眼丝滑无抖动就停，不学复杂频域波特图</text>
+  <rect x="1278" y="581" width="500" height="28" rx="7" fill="#F0FDFA"/>
+  <text x="1290" y="600" font-size="12.5" fill="#115E59">看啥课：B站 DR_CAN《PID控制》+ 江协科技 PID + ByteTrack</text>
+
+  <!-- 枝 2-2：相机标定与风口视差几何 -->
+  <rect x="1255" y="640" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#2DD4BF" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="1255" y="640" width="10" height="156" rx="5" fill="#14B8A6"/>
+  <text x="1280" y="669" font-size="16.5" font-weight="700" fill="#115E59">枝 2-2 · 算清“偏多少 = 转几度” ★易踩坑</text>
+  <rect x="1702" y="651" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1716" cy="663" r="4.5" fill="#DC2626"/>
+  <text x="1747" y="667" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="1280" y="696" font-size="13.5" fill="#334155">大白话：拿棋盘格消除镜头鱼眼变形，把像素偏差换算成角度；</text>
+  <text x="1280" y="717" font-size="13.5" fill="#334155">分清镜头装头上 vs 装底座，算好镜头和风口的错位视差。</text>
+  <text x="1280" y="744" font-size="13" font-weight="700" fill="#0F766E">【停止线】保证 1~3 米内对准误差 ≤±3°，不学 SLAM 建图</text>
+  <rect x="1278" y="757" width="500" height="28" rx="7" fill="#F0FDFA"/>
+  <text x="1290" y="776" font-size="12.5" fill="#115E59">看啥课：B站 高翔《SLAM十四讲》★只看第 5 讲★ + OpenCV 标定</text>
+
+  <!-- 枝 2-1：统一 YOLO 数据闭环 -->
+  <rect x="1255" y="816" width="540" height="156" rx="16" fill="#FFFFFF" stroke="#2DD4BF" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="1255" y="816" width="10" height="156" rx="5" fill="#14B8A6"/>
+  <text x="1280" y="845" font-size="16.5" font-weight="700" fill="#115E59">枝 2-1 · 拍照片教 AI 认手和头发（统一 YOLO）</text>
+  <rect x="1702" y="827" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1716" cy="839" r="4.5" fill="#DC2626"/>
+  <text x="1747" y="843" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="1280" y="872" font-size="13.5" fill="#334155">大白话：收口到 YOLO 一套框架！自采 ≥1500 张各种发型与</text>
+  <text x="1280" y="893" font-size="13.5" fill="#334155">开吹风机头发乱飞的照片，按“人”切分数据防考前泄题。</text>
+  <text x="1280" y="920" font-size="13" font-weight="700" fill="#0F766E">【停止线】头发认不准就降级用“头框上 1/3”，不魔改网络结构</text>
+  <rect x="1278" y="933" width="500" height="28" rx="7" fill="#F0FDFA"/>
+  <text x="1290" y="952" font-size="12.5" fill="#115E59">看啥课：B站 白老师《YOLOv8 分割 &amp; 关键点实战》+ Ultralytics</text>
+
+  <!-- ================================================================== -->
+  <!-- 7. 地下土壤层：3 个树根（M1 必学地基） + 右下角剪枝禁区             -->
+  <!-- ================================================================== -->
+
+  <!-- 土壤层小标牌 -->
+  <rect x="45" y="1022" width="340" height="30" rx="15" fill="#78350F"/>
+  <text x="215" y="1042" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">▼ 地下树根：先立规矩再开工（第 1 个月共学）</text>
+
+  <!-- 根 1 -->
+  <rect x="45" y="1064" width="405" height="168" rx="14" fill="#FFFDF9" stroke="#C2A378" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="65" y="1093" font-size="16" font-weight="700" fill="#5D4037">根 1 · 怎么使唤 AI 写代码</text>
+  <rect x="358" y="1075" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="372" cy="1087" r="4.5" fill="#DC2626"/>
+  <text x="403" y="1091" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="65" y="1120" font-size="13" fill="#475569">人当“包工头 + 质检员”：把需求拆成</text>
+  <text x="65" y="1141" font-size="13" fill="#475569">小任务卡让 Codex 写，人专审物理常识</text>
+  <text x="65" y="1162" font-size="13" fill="#475569">与正负号；没跑通测试绝不合并代码。</text>
+  <text x="65" y="1194" font-size="12.5" font-weight="700" fill="#92400E">看啥课：OpenAI GPT-6 / Codex 指南</text>
+  <text x="65" y="1216" font-size="12" fill="#78716C">停止线：不死磕手写底层代码，重点练“找茬”</text>
+
+  <!-- 根 2 -->
+  <rect x="472" y="1064" width="405" height="168" rx="14" fill="#FFFDF9" stroke="#C2A378" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="492" y="1093" font-size="16" font-weight="700" fill="#5D4037">根 2 · 管好代码与实验记录</text>
+  <rect x="777" y="1075" width="84" height="24" rx="12" fill="#FEF3C7"/>
+  <circle cx="791" cy="1087" r="4.5" fill="#D97706"/>
+  <text x="826" y="1091" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">会用会调</text>
+  <text x="492" y="1120" font-size="13" fill="#475569">防止“昨天还能走、今天不知改哪崩了”：</text>
+  <text x="492" y="1141" font-size="13" fill="#475569">用 uv 锁 Python 环境、Git 记版本号、</text>
+  <text x="492" y="1162" font-size="13" fill="#475569">参数全进配置文件，靠 pytest 自动防呆。</text>
+  <text x="492" y="1194" font-size="12.5" font-weight="700" fill="#92400E">看啥课：Pro Git 中文版 + uv / pytest 文档</text>
+  <text x="492" y="1216" font-size="12" fill="#78716C">停止线：够复现实验即可，不学复杂运维</text>
+
+  <!-- 根 3 -->
+  <rect x="899" y="1064" width="405" height="168" rx="14" fill="#FFFDF9" stroke="#C2A378" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="919" y="1093" font-size="16" font-weight="700" fill="#5D4037">根 3 · 签死两个“保命契约”</text>
+  <rect x="1212" y="1075" width="76" height="24" rx="12" fill="#FEE2E2"/>
+  <circle cx="1226" cy="1087" r="4.5" fill="#DC2626"/>
+  <text x="1257" y="1091" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">必吃透</text>
+  <text x="919" y="1120" font-size="13" fill="#475569">① 版权 G0 拍板：两开源基线均禁直接</text>
+  <text x="919" y="1141" font-size="13" fill="#475569">商用，M1 必定是否从零自建；② 给结构</text>
+  <text x="919" y="1162" font-size="13" fill="#475569">方 12 项交接表，无变更单改动一律拒收。</text>
+  <text x="919" y="1194" font-size="12.5" font-weight="700" fill="#92400E">看啥课：计划书第 3 / 5 章 + GPL 边界说明</text>
+  <text x="919" y="1216" font-size="12" fill="#78716C">停止线：绝不画 3D 外观图，只卡住输入规范</text>
+
+  <!-- 剪枝禁区（右下角醒目红框） -->
+  <rect x="1335" y="1022" width="285" height="30" rx="15" fill="#B91C1C"/>
+  <text x="1477" y="1042" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">× 剪枝禁区：坚决不学这 5 个坑</text>
+
+  <rect x="1335" y="1064" width="460" height="168" rx="14" fill="#FEF2F2" stroke="#EF4444" stroke-width="2" stroke-dasharray="8 5" filter="url(#cardShadow)"/>
+  <text x="1355" y="1095" font-size="13.5" font-weight="700" fill="#991B1B">×  不推导 PPO / BAM 数学公式、不魔改算法源码</text>
+  <text x="1355" y="1123" font-size="13.5" font-weight="700" fill="#991B1B">×  不把摄像头画面塞进强化学习（2 人扛不住）</text>
+  <text x="1355" y="1151" font-size="13.5" font-weight="700" fill="#991B1B">×  不碰具身大模型 / VLA / ROS 2 / Isaac Lab</text>
+  <text x="1355" y="1179" font-size="13.5" font-weight="700" fill="#991B1B">×  不画 3D 壳子、不画电路板、不写 NPU 底层算子</text>
+  <text x="1355" y="1207" font-size="13.5" font-weight="700" fill="#991B1B">×  不同机混插跨品牌舵机、不混用多套视觉框架</text>
+
+  <!-- 8. 最底部爬树时间路线条（标准 Unicode → 箭头） -->
+  <rect x="45" y="1264" width="1750" height="54" rx="14" fill="url(#footerGrad)" filter="url(#cardShadow)"/>
+  <text x="920" y="1297" text-anchor="middle" font-size="15.5" font-weight="700" fill="#F8FAFC">12 个月爬树路线：  M1 扎牢【地下 3 根】  →  M1–M3 共爬【中央 3 干】  →  M3–M10 A爬左冠 / B爬右冠  →  M10–M12 互换盲测 ＋ 两本 SOP 定稿</text>
+</svg>

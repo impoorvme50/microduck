@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microduck 整机 3D 爆炸图 · 交互拆解与装机工作台</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- ==================== 左侧：整机结构树 & BOM 筛选 ==================== -->
+    <aside class="sidebar-left">
+      <div class="brand-header">
+        <div class="brand-top">
+          <div class="brand-title">🦆 Microduck 爆炸图</div>
+          <span class="version-pill mono" id="partCountBadge">73 件</span>
+        </div>
+        <div class="brand-sub">
+          基于 <a href="https://github.com/fanhao375/microduck-replica" target="_blank" rel="noopener">fanhao375/microduck-replica</a> 飞特 HD-1910 复刻架构 · 全内构 3D 拆解
+        </div>
+      </div>
+
+      <div class="left-controls">
+        <div class="search-box">
+          <span class="search-icon">🔎</span>
+          <input type="text" id="searchInput" placeholder="搜索零件、舵机 ID (如 32 / 轴承 / IMU)…" autocomplete="off" />
+          <button class="search-clear" id="searchClear" title="清空搜索">✕</button>
+        </div>
+
+        <div class="seg-tabs" id="treeViewTabs">
+          <button class="seg-tab active" data-view="subsystem">按子系统树</button>
+          <button class="seg-tab" data-view="category">按 BOM 类别</button>
+        </div>
+
+        <div class="cat-filters" id="catFilters" title="点击可一键隐藏或显示对应类别的全部零件"></div>
+      </div>
+
+      <div class="tree-scroll" id="partTree"></div>
+    </aside>
+
+    <!-- ==================== 中间：3D 爆炸交互舞台 ==================== -->
+    <main class="viewport" id="viewport">
+      <canvas id="canvas3d"></canvas>
+
+      <!-- 2D 动态引线与全组件标注层 -->
+      <div class="labels-layer" id="labelsLayer">
+        <svg class="labels-svg" id="labelsSvg"></svg>
+        <div id="labelsContainer"></div>
+      </div>
+
+      <!-- 选中零件 3D 悬浮定位气泡 -->
+      <div class="selected-pin" id="selectedPin"></div>
+
+      <!-- 顶部悬浮工具栏（紧凑两行胶囊设计，最大化 3D 展示净空） -->
+      <div class="top-hud">
+        <div class="hud-row">
+          <div class="glass-bar">
+            <button class="hud-btn icon-only" id="btnToggleLeft" title="折叠 / 展开左侧零件树">☰</button>
+            <span class="bar-divider"></span>
+            <span id="explodeModeBar" class="inline-grp">
+              <button class="hud-btn active" data-mode="chain" title="先拉开 16 个刚体运动学链，再按真实螺丝方向逐层拆开内部零件">🔧 装配链</button>
+              <button class="hud-btn" data-mode="vertical" title="致敬 SolidWorks 机械说明书的竖直分层爆炸视图">📐 竖直</button>
+              <button class="hud-btn" data-mode="radial" title="以躯干为球心 360° 立体发散拆解">✨ 星爆</button>
+            </span>
+            <span class="bar-divider"></span>
+            <span id="materialModeBar" class="inline-grp">
+              <button class="hud-btn active" data-mat="realistic" title="工业级写实材质（白壳 / 橙喙 / 金属轴承 / 蓝绿 PCB）">🎨 写实</button>
+              <button class="hud-btn" data-mat="colorcode" title="15 刚体高对比彩虹分色对照（同步仓库 07_分色对照图）">🌈 分色</button>
+              <button class="hud-btn" data-mat="xray" title="外壳半透明透视，0% 装配态也能看清内部舵机与电路板">🔍 透视</button>
+            </span>
+          </div>
+
+          <div class="glass-bar">
+            <button class="hud-btn blue-active" id="btnGuideLines" title="显示零件与原装配安装位之间的 CAD 引导虚线">┄ 虚线</button>
+            <button class="hud-btn" id="btnCallouts" title="在画面中标注全部 15 个组件名称与真实质量">🏷 标注</button>
+            <button class="hud-btn blue-active" id="btnReplicaBoards" title="显示 fanhao375 复刻自制躯干三小板（总线 IMU / HUB / 电池板）">⚡ 三小板</button>
+            <button class="hud-btn" id="btnPoseToggle" title="在机械零位（装配基准）与官方微屈站姿之间切换">🦆 站姿</button>
+            <span class="bar-divider"></span>
+            <button class="hud-btn icon-only" id="btnTheme" title="切换 浅色棚拍 / 暗夜蓝图 主题">🌙</button>
+            <button class="hud-btn icon-only" id="btnToggleRight" title="折叠 / 展开右侧工程档案">◨</button>
+          </div>
+        </div>
+
+        <!-- 第二行：子系统局部拆解快捷胶囊 -->
+        <div class="hud-row">
+          <div class="glass-bar" id="scopeBar">
+            <button class="hud-btn active" data-scope="all" title="整机 73 个零件同步爆炸">🌐 整机</button>
+            <button class="hud-btn" data-scope="head" title="仅拆解头部总成（主控 / HAT / 摄像头 / 鸟喙 / 壳体）">头部</button>
+            <button class="hud-btn" data-scope="neck" title="仅拆解 3 自由度双连杆颈部机构">颈部</button>
+            <button class="hud-btn" data-scope="trunk" title="仅拆解躯干底座、左右壳、电池与三小板">躯干</button>
+            <button class="hud-btn" data-scope="left_leg" title="仅拆解左腿 ID 20–24 与金属加固板">左腿</button>
+            <button class="hud-btn" data-scope="right_leg" title="仅拆解右腿 ID 10–14 与金属加固板">右腿</button>
+            <span class="bar-divider"></span>
+            <button class="hud-btn" id="btnIsolateScope" title="隐藏其他部位，只单独显示当前选定的子系统">👁 仅看此区</button>
+            <button class="hud-btn" id="btnRestoreAll" title="恢复显示全部被隐藏的零件并退出孤立模式" style="display:none;">↺ 恢复全部</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧垂直相机视角快捷条 -->
+      <div class="cam-rail" id="camRail">
+        <button class="cam-btn active" data-cam="iso" title="立体四分之三经典爆炸视角 (快捷键 1)">立体</button>
+        <button class="cam-btn" data-cam="front" title="正面视图 (快捷键 2)">正面</button>
+        <button class="cam-btn" data-cam="side" title="右侧面视图 (快捷键 3)">侧面</button>
+        <button class="cam-btn" data-cam="back" title="背面电池视图 (快捷键 4)">背面</button>
+        <button class="cam-btn" data-cam="top" title="顶部俯视图 (快捷键 5)">俯视</button>
+        <div style="height:1px;background:var(--border);margin:2px 4px;"></div>
+        <button class="cam-btn" data-cam="focus" title="聚焦到当前选中零件或自适应整机 (快捷键 F)">🎯</button>
+      </div>
+
+      <!-- 悬停零件实时提示（仅悬停在零件上时浮现，平时保持画布纯净） -->
+      <div class="hover-pill" id="hoverPill" style="opacity:0;"></div>
+
+      <!-- 底部悬浮爆炸总控坞 -->
+      <div class="bottom-dock">
+        <div class="dock-top-row">
+          <div class="dock-mode-switch" id="dockModeSwitch">
+            <button class="dock-mode-btn active" data-dock="explode">💥 自由爆炸拆解</button>
+            <button class="dock-mode-btn" data-dock="assembly">🛠 7 步装机向导</button>
+          </div>
+
+          <div class="dock-status" id="explodeStatusBox">
+            <span class="stage-badge" id="stageBadge">装配完成态</span>
+            <span class="pct-readout mono" id="explodePct">0%</span>
+          </div>
+        </div>
+
+        <!-- 模式 A：自由爆炸进度条 -->
+        <div class="dock-slider-row" id="explodeControls">
+          <button class="play-btn" id="btnPlayExplode" title="平滑往复演示爆炸与合拢动画 (空格键)">▶ 演示</button>
+          <div class="slider-container">
+            <input type="range" class="explode-range" id="explodeSlider" min="0" max="100" step="0.5" value="0" />
+            <div class="slider-ticks mono">
+              <span>0% 装配态</span>
+              <span>45% 刚体分离</span>
+              <span>100% 零件级全拆解</span>
+            </div>
+          </div>
+          <div class="preset-btns">
+            <button class="preset-btn mono" data-preset="0">0%</button>
+            <button class="preset-btn mono" data-preset="48">48%</button>
+            <button class="preset-btn mono" data-preset="100">100%</button>
+          </div>
+        </div>
+
+        <!-- 模式 B：7 步装机向导 -->
+        <div class="stepper-panel" id="assemblyControls">
+          <div class="step-pills" id="stepPills"></div>
+          <div class="step-desc-bar">
+            <div id="stepDescText"></div>
+            <div class="step-nav-btns">
+              <button class="preset-btn" id="btnStepPrev">← 上步</button>
+              <button class="play-btn" id="btnStepPlay" style="padding:5px 10px;">▶ 自动装机</button>
+              <button class="preset-btn" id="btnStepNext">下步 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 加载状态遮罩 -->
+      <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">正在解压 70 个官方高精度 CAD 网格（43 万三角面）与复刻硬件拓扑…</div>
+      </div>
+    </main>
+
+    <!-- ==================== 右侧：零件详情 / 项目总览档案 ==================== -->
+    <aside class="sidebar-right" id="rightPanel"></aside>
+  </div>
+
+  <script type="module" src="./js/app.js?v=20261123"></script>
+</body>
+</html>

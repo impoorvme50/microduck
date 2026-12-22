@@ -1,0 +1,25 @@
+# macOS & 编辑器
+.DS_Store
+._*
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+local-training/.venv/
+
+# 训练日志与临时运行目录
+local-training/logs/
+runs/
+worktrees/
+*.log
+
+# 第三方上游与社区独立仓库（各子目录自有 .git，不纳入根仓追踪）
+repos/
+
+# 知识树独立子仓（保留其自有 .git 与历史 checkpoint refs，在目录内独立提交）
+knowledge-tree/

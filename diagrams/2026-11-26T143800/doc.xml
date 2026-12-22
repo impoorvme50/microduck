@@ -1,0 +1,74 @@
+<callout emoji="🌳" background-color="light-blue" border-color="blue">
+<p><b>怎么看这张画板？</b>双击下方画板可全屏放大或直接在线编辑。</p>
+<p><b>爬树顺序：</b>先扎牢底部「地下 3 根」（第 1 个月） → 共同爬完「中央 3 干」（第 1–3 个月） → 工程师 A 主爬「左树冠（小人形机器人）」、工程师 B 主爬「右树冠（吹风机支架）」 → 每月底互换盲测。</p>
+<p><b>防走偏铁律：</b>代码由 Codex + GPT Astra 写，每张卡片里看到<b>【停止线】</b>立刻停手，右下角红色虚线框内的 5 个坑坚决不学。</p>
+</callout>
+
+<h1>一、可视化大白话知识树（飞书画板）</h1>
+
+<whiteboard type="blank"></whiteboard>
+
+<h1>二、配套中文课程速查表（按爬树顺序，精准切片不刷废话）</h1>
+
+<p>原则：<b>优先免费 + 中文 + 只看指定章节</b>，其余章节全部跳过，省出时间做实操。</p>
+
+<table>
+<thead>
+<tr>
+<th background-color="light-gray"><p><b>树的位置</b></p></th>
+<th background-color="light-gray"><p><b>大白话主题</b></p></th>
+<th background-color="light-gray"><p><b>推荐中文课程 / 本机教材</b></p></th>
+<th background-color="light-gray"><p><b>只看哪里（到这停手）</b></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td background-color="light-yellow"><p><b>地下 3 根</b><br/>（M1 共学）</p></td>
+<td><p>使唤 AI 写代码、管好实验版本、签死版权与结构交接契约</p></td>
+<td><p>1. OpenAI《GPT-6 / Codex 指南》<br/>2. Pro Git 中文版 + uv / pytest 文档<br/>3. 计划书第 3 / 5 章与本机验收清单</p></td>
+<td><p>会拆小任务卡、会锁环境与记版本号、明确开源商用边界、冻结 12 项结构交接表</p></td>
+</tr>
+<tr>
+<td background-color="light-orange"><p><b>干 1</b><br/>（M1–M2）</p></td>
+<td><p>搞懂 3D 方向与坐标系</p></td>
+<td><p>B站 高翔《视觉SLAM十四讲》</p></td>
+<td><p><b>只看第 3 讲</b>（旋转矩阵与四元数），能查出装反/贴歪即停，第 4 讲后全跳</p></td>
+</tr>
+<tr>
+<td background-color="light-orange"><p><b>干 2</b><br/>（M1–M2）</p></td>
+<td><p>懂舵机、供电与现场排障</p></td>
+<td><p>1. 本机《执行器选型.md》<br/>2. B站 江协科技串口/舵机基础</p></td>
+<td><p>分清飞特/Dynamixel 协议、会查电池压降重启/串口丢包/强电干扰，不画电路板</p></td>
+</tr>
+<tr>
+<td background-color="light-orange"><p><b>干 3（必选）</b><br/>（M2–M3）</p></td>
+<td><p>给真实电机建“体检档案”（BAM）</p></td>
+<td><p>1. 本机 repos/bam 与 Rhoban/bam 官方文档<br/>2. GitCode《BAM 扩展摩擦模型与系统辨识完整指南》</p></td>
+<td><p>会搭摆锤台架测 5–10 颗电机、看懂拟合残差图即可；不啃论文微分方程，两项目尽量共用同款电机</p></td>
+</tr>
+<tr>
+<td background-color="light-blue"><p><b>左冠 · 枝 1-1 / 1-2</b><br/>（A 主攻）</p></td>
+<td><p>造数字双胞胎（MuJoCo）＋ 四层关节防装反</p></td>
+<td><p>1. 古月居《MuJoCo 强化学习仿真入门》<br/>2. 小小白开源仓 README（MOTOR_SIGN / direction-check）<br/>3. 本机 repos/onshape-to-robot</p></td>
+<td><p>能徒手看懂 XML 里的真实称重/碰撞块/限位；100% 搞定普通旋转关节（hinge），伸缩/球关节后期仅仿真试跑</p></td>
+</tr>
+<tr>
+<td background-color="light-blue"><p><b>左冠 · 枝 1-3 / 1-4</b><br/>（A 主攻）</p></td>
+<td><p>虚拟世界练走路 ＋ 搬上真机与多动作切换</p></td>
+<td><p>1. Datawhale《Dive into Embodied AI》MicroDuck RL 实战章<br/>2. Datawhale 蘑菇书《Easy RL》<br/>3. 本机 repos/microduck_rl_hd1910_custom</p></td>
+<td><p><b>蘑菇书只看第 5 章 PPO 概念</b>；会调奖励权重和随机干扰（DR）范围、会 IMU 重校与摔倒起身切换；不动默认 PPO 底层超参</p></td>
+</tr>
+<tr>
+<td background-color="light-green"><p><b>右冠 · 枝 2-1 / 2-2</b><br/>（B 主攻）</p></td>
+<td><p>统一 YOLO 认手和头发 ＋ 算清画面偏多少转几度</p></td>
+<td><p>1. B站 白老师《YOLOv8 实例分割 &amp; 关键点实战》<br/>2. B站 高翔《视觉SLAM十四讲》<br/>3. B站 OpenCV 棋盘格标定实操</p></td>
+<td><p>统一用 YOLO（自采 ≥1500 张含开吹风机动态头发照、按“人”切分）；<b>高翔只看第 5 讲前半</b>，算清镜头与风口视差</p></td>
+</tr>
+<tr>
+<td background-color="light-green"><p><b>右冠 · 枝 2-3 / 2-4</b><br/>（B 主攻）</p></td>
+<td><p>云台 PID 防抖防跳 ＋ RKNN 上板与安全刹车</p></td>
+<td><p>1. B站 DR_CAN《PID 控制》＋ 江协科技 PID<br/>2. B站 ByteTrack 多目标追踪原理<br/>3. 野火《鲁班猫嵌入式 AI 应用开发实战指南》</p></td>
+<td><p>调好 PID/死区/重力偏置/BAM 防卡顿前馈 + ID 锁定；跑通 ONNX → RKNN 与异步双线程；目标丢失 ≤0.5s 自动停转防烫伤</p></td>
+</tr>
+</tbody>
+</table>

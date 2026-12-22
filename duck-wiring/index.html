@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microduck 接线工位工作台 · HD-1910 + HAT + 总线 IMU</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workbench" id="workbench">
+    <!-- ==================== 顶部紧凑单行工位栏 ==================== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 7h6l2 3h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 17h5l3-4h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="4" cy="7" r="2.2" fill="#dc2626"/>
+            <circle cx="4" cy="17" r="2.2" fill="#0284c7"/>
+            <circle cx="20" cy="10" r="2.2" fill="#d97706"/>
+            <circle cx="20" cy="13" r="2.2" fill="#059669"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Microduck 接线工位台</h1>
+          <span class="brand-spec mono">HD-1910 ×15 · Radxa ZERO 3W · RPI Robot HAT · IMU ID 200</span>
+        </div>
+      </div>
+
+      <!-- 硬件实物变体快切（直接联动蓝图丝印与引脚放大图） -->
+      <div class="topbar-variants" role="group" aria-label="手头硬件变体选择">
+        <label class="var-select-wrap" title="选择你手上 RPI Robot HAT 左侧 TTL 3P 接口的实物规格">
+          <span class="var-label">HAT 接口</span>
+          <select id="selHatPort" class="var-select">
+            <option value="official_25">原版 2.5mm (需 1↔3 交叉)</option>
+            <option value="mod_20">改装 2.0mm (须测 GND)</option>
+          </select>
+        </label>
+
+        <label class="var-select-wrap" title="选择你手上腹部集线板的版本">
+          <span class="var-label">腹部 HUB</span>
+          <select id="selHubBoard" class="var-select">
+            <option value="community_kit">community-kit dxl_hub</option>
+            <option value="wire_hub_1v0a">replica wire_hub_1V0A</option>
+          </select>
+        </label>
+
+        <label class="var-select-wrap" title="选择颈头嘴 30–34 舵机的总线串接方式">
+          <span class="var-label">头颈串法</span>
+          <select id="selHeadChain" class="var-select">
+            <option value="split_j14">分口串法 (J13进 / J14出)</option>
+            <option value="single_chain">一串到底 (仅用 J13)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="topbar-right">
+        <div class="progress-chip" id="globalProgressChip" title="当前所有步骤检查项总完成度（自动保存在本地浏览器）">
+          <span class="progress-text mono" id="globalProgressText">0 / 40</span>
+          <span class="progress-track">
+            <span class="progress-fill" id="globalProgressFill" style="width: 0%;"></span>
+          </span>
+        </div>
+
+        <button class="tool-btn" id="btnPinoutModal" type="button" title="打开引脚定义、40 针速查与万用表通断核对表">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M12 9h.01M17 9h.01M7 15h.01M12 15h.01M17 15h.01"/></svg>
+          <span>引脚速查</span>
+        </button>
+
+        <button class="tool-btn icon-btn" id="btnThemeToggle" type="button" title="切换 浅色工位 / 暗夜蓝图 主题" aria-label="切换主题">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+
+        <button class="tool-btn icon-btn" id="btnResetProgress" type="button" title="清空所有勾选记录重新开始" aria-label="重置进度">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 三栏主工作区 ==================== -->
+    <div class="workspace-grid">
+      <!-- 左栏：8 步装机与分段通电导航 -->
+      <aside class="panel-steps" aria-label="接线步骤导航">
+        <div class="panel-head">
+          <span class="panel-kicker">装机施工顺序</span>
+          <span class="phase-legend">
+            <i class="dot dot-off"></i>断电
+            <i class="dot dot-power"></i>上电
+          </span>
+        </div>
+
+        <nav class="step-list" id="stepList"></nav>
+
+        <div class="panel-foot-shortcuts">
+          <span><kbd>←</kbd><kbd>→</kbd> 切步</span>
+          <span><kbd>O</kbd> 聚焦/全局</span>
+          <span>点击蓝图查部件</span>
+        </div>
+      </aside>
+
+      <!-- 中栏：超大交互式整机接线拓扑蓝图 -->
+      <main class="stage-canvas" aria-label="交互式整机接线拓扑蓝图">
+        <div class="stage-toolbar">
+          <div class="seg-control" id="viewModeControl" role="group" aria-label="蓝图聚焦模式">
+            <button type="button" class="seg-btn active" data-mode="focus">聚焦当前步骤</button>
+            <button type="button" class="seg-btn" data-mode="all">显示全局连线</button>
+          </div>
+
+          <div class="wire-legend" aria-label="导线颜色图例">
+            <span class="legend-item"><i class="wire-swatch sw-batt"></i>+BATT</span>
+            <span class="legend-item"><i class="wire-swatch sw-gnd"></i>GND</span>
+            <span class="legend-item"><i class="wire-swatch sw-data"></i>DATA TTL</span>
+            <span class="legend-item"><i class="wire-swatch sw-5v"></i>+5V</span>
+          </div>
+
+          <div class="zoom-controls">
+            <button type="button" class="mini-btn" id="btnZoomOut" title="缩小蓝图">−</button>
+            <span class="zoom-pct mono" id="zoomPct">100%</span>
+            <button type="button" class="mini-btn" id="btnZoomIn" title="放大蓝图">+</button>
+            <button type="button" class="mini-btn" id="btnZoomReset" title="重置缩放与居中">重置</button>
+          </div>
+        </div>
+
+        <div class="blueprint-viewport" id="blueprintViewport">
+          <div class="blueprint-stage" id="blueprintStage">
+            <!-- SVG 由 app.js 动态渲染并支持节点点击与实时联动 -->
+            <svg id="wiringSvg" class="wiring-svg" viewBox="0 0 940 690" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Microduck 整机接线拓扑图"></svg>
+          </div>
+        </div>
+
+        <!-- 蓝图底部的实时状态条：标明当前步骤连线摘要 -->
+        <div class="stage-statusbar" id="stageStatusbar">
+          <span class="status-badge" id="statusPhaseBadge">断电准备</span>
+          <span class="status-text" id="statusHintText">点击任意电路板或舵机方块查看详细引脚；按右侧勾选清单逐项推进。</span>
+        </div>
+      </main>
+
+      <!-- 右栏：当前步骤工单 / 微距引脚放大图 / 选中部件详情 -->
+      <aside class="panel-inspector" aria-label="步骤工单与引脚核对">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="insp-tab active" id="tabStepBtn" data-tab="step" role="tab" aria-selected="true">当前步骤工单</button>
+          <button type="button" class="insp-tab" id="tabNodeBtn" data-tab="node" role="tab" aria-selected="false">
+            部件详情 <span class="tab-pill mono" id="selectedNodePill">未选中</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: 当前步骤工单 -->
+        <div class="inspector-body" id="paneStep">
+          <div class="step-hero">
+            <div class="step-meta-row">
+              <span class="step-num-pill mono" id="inspStepNum">STEP 01</span>
+              <span class="phase-tag" id="inspPhaseTag">断电准备</span>
+              <span class="step-count-text mono" id="inspCheckCount">0 / 4</span>
+            </div>
+            <h2 class="step-title" id="inspStepTitle">清点线材、电源状态与 15 颗舵机 ID</h2>
+            <p class="step-summary" id="inspStepSummary"></p>
+          </div>
+
+          <!-- 动态微距示意图容器（根据当前步骤展示对应的 1:1 连接器/电源/ID 图） -->
+          <section class="macro-diagram-card" id="macroDiagramCard">
+            <div class="card-section-head">
+              <span class="section-label" id="macroCardTitle">微距引脚与接线对照</span>
+              <span class="section-badge mono" id="macroCardBadge">实测核对</span>
+            </div>
+            <div class="macro-svg-box" id="macroSvgBox"></div>
+            <div class="macro-caption" id="macroCaption"></div>
+          </section>
+
+          <!-- 红线警示区 -->
+          <section class="danger-card" id="inspDangerCard">
+            <div class="danger-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="inspDangerTitle">防烧板红线</span>
+            </div>
+            <p class="danger-text" id="inspDangerText"></p>
+          </section>
+
+          <!-- 可打勾核对清单 -->
+          <section class="checklist-section">
+            <div class="card-section-head">
+              <span class="section-label">本步必做核对清单</span>
+              <button type="button" class="text-link-btn" id="btnCheckAllStep">本步全选</button>
+            </div>
+            <ul class="checklist" id="inspChecklist"></ul>
+          </section>
+
+          <!-- 补充说明 -->
+          <section class="notes-section" id="inspNotesSection">
+            <div class="card-section-head">
+              <span class="section-label">工位提示</span>
+            </div>
+            <ul class="notes-list" id="inspNotesList"></ul>
+          </section>
+        </div>
+
+        <!-- Tab 2: 蓝图选中部件详情 -->
+        <div class="inspector-body" id="paneNode" style="display:none;">
+          <div id="nodeDetailContent"></div>
+        </div>
+
+        <!-- 右栏底部主动作栏 -->
+        <footer class="inspector-footer">
+          <button type="button" class="btn-secondary" id="btnPrevStep">← 上一步</button>
+          <button type="button" class="btn-primary" id="btnNextStep">下一步 →</button>
+        </footer>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 引脚速查与万用表 6 测弹窗 ==================== -->
+  <div class="modal-backdrop" id="pinoutModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pinoutModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="pinoutModalTitle">引脚定义速查 &amp; 万用表通断 6 点必测</h2>
+          <p class="modal-sub">所有连线严禁看线色，以实测连通 40 针 Pin 6 (GND) 与 Pin 2 (+BATT) 为准</p>
+        </div>
+        <button type="button" class="tool-btn icon-btn" id="btnCloseModal" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="ref-box">
+            <h3>1. 飞特 HD-1910 vs 官方 HAT 3P 脚序对比</h3>
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>引脚号</th>
+                  <th>飞特 HD-1910 (AMP2.0 3P)</th>
+                  <th>官方 HAT J13/J14 (EH 2.5mm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">Pin 1</td>
+                  <td><span class="net-pill net-data">Signal (DATA)</span></td>
+                  <td><span class="net-pill net-gnd">GND</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">Pin 2</td>
+                  <td><span class="net-pill net-batt">Vcc (+BATT)</span></td>
+                  <td><span class="net-pill net-batt">+BATT (6.6–8.4V)</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">Pin 3</td>
+                  <td><span class="net-pill net-gnd">GND</span></td>
+                  <td><span class="net-pill net-data">Signal (DATA)</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="ref-footnote">中间 Pin 2 永远是电源；1 脚与 3 脚镜像相反。官方 HAT 左侧 4P 口（J3/J11）为 RS-485，切勿使用。</p>
+          </div>
+
+          <div class="ref-box">
+            <h3>2. 万用表断电 6 点必测（通电前全通过）</h3>
+            <ol class="meter-list">
+              <li><b>电池极性</b>：NP-F550 + banana_pcb 悬空量直流电压，红表笔对 <code>+BATT</code> 显示正 7.2–7.8 V。</li>
+              <li><b>干路防短路</b>：拆电池测 <code>dxl_hub</code> 的 <code>+BATT</code> 与 <code>GND</code> 间，蜂鸣档不响。</li>
+              <li><b>HUB 口全核</b>：逐个 3P 座测出通负极的 <code>GND</code> 脚，确认与飞特 Pin 3 对齐。</li>
+              <li><b>过颈 GND 贯通</b>：测 <code>dxl_hub GND</code> ↔ <code>HAT 40 针 Pin 6</code> 蜂鸣导通。</li>
+              <li><b>过颈 +BATT 贯通</b>：测 <code>dxl_hub +BATT</code> ↔ <code>HAT J13 Pin 2</code> 蜂鸣导通。</li>
+              <li><b>三线互不短路</b>：过颈线 <code>GND / +BATT / DATA</code> 两两测通断，全部不响。</li>
+            </ol>
+          </div>
+
+          <div class="ref-box ref-box-wide">
+            <h3>3. Radxa ZERO 3W 40 针核心引脚占用（与 RPI Robot HAT 对插）</h3>
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>40 针位置</th>
+                  <th>信号 / 电源</th>
+                  <th>方向 / 功能</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody id="gpio40TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量 Toast 提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./wiring-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

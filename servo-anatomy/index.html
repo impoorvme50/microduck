@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microduck 15 舵机与关节控制 3D 解剖台</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: rgba(16, 23, 36, 0.92);
+      --panel-solid: #111827;
+      --card: #182235;
+      --card-hover: #1f2d46;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --servo: #ff6b2b;
+      --servo-soft: rgba(255, 107, 43, 0.18);
+      --driven: #38bdf8;
+      --driven-soft: rgba(56, 189, 248, 0.16);
+      --axis: #facc15;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --purple: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 310px 1fr 370px;
+    }
+
+    /* 左侧舵机列表面板 */
+    .sidebar-left {
+      background: var(--panel-solid);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .brand-header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 107, 43, 0.08), transparent);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .servo-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 20px;
+    }
+
+    .servo-list::-webkit-scrollbar,
+    .sidebar-right::-webkit-scrollbar {
+      width: 6px;
+    }
+    .servo-list::-webkit-scrollbar-thumb,
+    .sidebar-right::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 3px;
+    }
+
+    .group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 12px 4px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .group-title:first-child {
+      margin-top: 2px;
+    }
+
+    .chain-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .servo-item {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      margin-bottom: 6px;
+      background: var(--card);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .servo-item:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .servo-item.active {
+      background: linear-gradient(90deg, rgba(255, 107, 43, 0.22), rgba(56, 189, 248, 0.10));
+      border-color: var(--servo);
+      box-shadow: 0 0 0 1px rgba(255, 107, 43, 0.35), 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .id-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      padding: 5px 0;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+    }
+
+    .servo-item.active .id-pill {
+      background: var(--servo);
+      color: #fff;
+    }
+
+    .item-main {
+      min-width: 0;
+    }
+
+    .item-cn {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-en {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .dof-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .dof-pitch { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; }
+    .dof-roll  { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .dof-yaw   { background: rgba(250, 204, 21, 0.15); color: #fde047; }
+    .dof-beak  { background: rgba(192, 132, 252, 0.18); color: #d8b4fe; }
+
+    /* 中间 3D 视口 */
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #182338 0%, #090d14 78%);
+    }
+
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #canvas3d:active {
+      cursor: grabbing;
+    }
+
+    /* 顶部悬浮控制栏 */
+    .top-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .tool-group {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .tool-btn.active {
+      background: rgba(255, 107, 43, 0.22);
+      color: #ff986b;
+      box-shadow: inset 0 0 0 1px rgba(255, 107, 43, 0.45);
+    }
+
+    /* 颜色图例 */
+    .legend-box {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* 悬停提示与 3D 浮动锚点标签 */
+    .hover-tip {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .pin-label {
+      position: absolute;
+      transform: translate(-50%, -135%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid var(--servo);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.15s;
+    }
+
+    .pin-label::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 6px solid var(--servo);
+    }
+
+    /* 右侧详情与控制面板 */
+    .sidebar-right {
+      background: var(--panel-solid);
+      border-left: 1px solid var(--border);
+      padding: 18px;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .detail-header {
+      background: linear-gradient(135deg, rgba(255, 107, 43, 0.16), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(255, 107, 43, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .detail-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .big-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--servo);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .policy-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--ok);
+    }
+
+    .policy-badge.non-rl {
+      background: rgba(192, 132, 252, 0.18);
+      color: var(--purple);
+    }
+
+    .detail-name-cn {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .detail-name-en {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .motion-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sweep-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 107, 43, 0.5);
+      background: rgba(255, 107, 43, 0.18);
+      color: #ffb088;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary.playing {
+      background: var(--servo);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--servo);
+      cursor: pointer;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .angle-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--axis);
+    }
+
+    .desc-text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 7px 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .kv-key {
+      color: var(--muted);
+    }
+
+    .kv-val {
+      color: #f1f5f9;
+      font-weight: 500;
+    }
+
+    .kv-val code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #7dd3fc;
+    }
+
+    .cad-tip-card {
+      background: rgba(250, 204, 21, 0.07);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+    }
+
+    .cad-tip-title {
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .nav-arrows {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .nav-arrows button {
+      flex: 1;
+    }
+
+    #loadingOverlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 15, 23, 0.86);
+      font-size: 14px;
+      color: var(--muted);
+      z-index: 30;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 左侧：15 颗舵机拓扑列表 -->
+  <aside class="sidebar-left">
+    <div class="brand-header">
+      <div class="brand-title">🦆 Microduck 舵机与关节解剖台</div>
+      <div class="brand-sub">点选左侧列表或直接点击 3D 模型零件，实时观察每颗舵机位置、转轴与它带动的身体部位（支持键盘 ↑ / ↓ 切换）</div>
+    </div>
+    <div class="servo-list" id="servoList"></div>
+  </aside>
+
+  <!-- 中间：3D 交互解剖视口 -->
+  <main class="viewport" id="viewport">
+    <canvas id="canvas3d"></canvas>
+    <div id="loadingOverlay">正在加载官方 CAD 三维网格与 15 自由度运动学树…</div>
+
+    <div class="top-toolbar">
+      <div class="tool-group" id="shellModeGroup">
+        <button class="tool-btn active" data-shell="xray" title="半透明透视可定制外壳，看清内部舵机安装位">🔍 透视外壳 (X-Ray)</button>
+        <button class="tool-btn" data-shell="solid" title="显示完整不透明外壳">🦆 实体外观</button>
+        <button class="tool-btn" data-shell="hidden" title="完全隐藏 7 块外观壳体，仅展示核心内骨骼与舵机">🦴 剥离外壳看内构</button>
+      </div>
+
+      <div class="tool-group">
+        <button class="tool-btn" id="btnHomePose" title="恢复全部关节到官方行走初始站立角 (HOME_FRAME)">🏠 恢复官方站姿</button>
+        <button class="tool-btn" id="btnZeroPose" title="全部关节归零 (编码器中位 2048 笔直姿态)">📏 全部归零位</button>
+        <button class="tool-btn" id="btnFocus" title="镜头对准当前选中的舵机">🎯 聚焦此舵机</button>
+        <button class="tool-btn" id="btnOverview" title="恢复整机全景视角">🔄 全景视角</button>
+      </div>
+    </div>
+
+    <div id="pinLabel" class="pin-label" style="display:none;">ID 20 · 左髋偏航</div>
+
+    <div class="legend-box">
+      <div class="legend-row"><span class="dot" style="background:#ff6b2b;box-shadow:0 0 8px #ff6b2b"></span> <b>琥珀发光橙</b>：当前选中的那 1 颗物理舵机本体</div>
+      <div class="legend-row"><span class="dot" style="background:#38bdf8"></span> <b>电光青蓝</b>：被这颗舵机带着一起运动的下游部位</div>
+      <div class="legend-row"><span class="dot" style="background:#facc15;border-radius:50%"></span> <b>黄色圆环</b>：关节旋转轴心与正负摆动平面</div>
+      <div class="legend-row"><span class="dot" style="background:#64748b;opacity:0.55"></span> <b>半透明灰</b>：不随该关节转动的上游固定部位</div>
+    </div>
+
+    <div class="hover-tip" id="hoverTip">💡 鼠标左键旋转 · 右键平移 · 滚轮缩放 · 单击模型零件可直接选中驱动它的舵机</div>
+  </main>
+
+  <!-- 右侧：单颗舵机详细工程与改壳指南 -->
+  <aside class="sidebar-right">
+    <div class="detail-header">
+      <div class="detail-top-row">
+        <span class="big-id" id="dId">ID 20</span>
+        <span class="policy-badge" id="dPolicy">RL 动作空间 #0</span>
+      </div>
+      <div class="detail-name-cn" id="dNameCn">左髋偏航</div>
+      <div class="detail-name-en" id="dNameEn">left_hip_yaw · 左腿菊花链</div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">
+        <span>关节运动实时体验</span>
+        <span class="angle-readout" id="dAngleText">0.0°</span>
+      </div>
+      <div class="motion-controls">
+        <div class="sweep-row">
+          <button class="btn-primary playing" id="btnToggleSweep">⏸ 暂停往复摆动演示</button>
+          <button class="btn-secondary" id="btnResetJoint">回站姿角</button>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="angleSlider" min="-25" max="30" step="0.5" value="0" />
+          <div class="range-ticks">
+            <span id="tickMin">-25°</span>
+            <span id="tickHome">站姿 0.0°</span>
+            <span id="tickMax">+30°</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">它负责什么动作？</div>
+      <div class="desc-text" id="dRole"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">真实机械装配关系（谁定谁动）</div>
+      <div class="kv-grid">
+        <div class="kv-key">总线菊花链</div>
+        <div class="kv-val" id="dBus"></div>
+        <div class="kv-key">舵机壳安装于</div>
+        <div class="kv-val" id="dHousingMount"></div>
+        <div class="kv-key">舵盘驱动部位</div>
+        <div class="kv-val" id="dDrivenPart"></div>
+        <div class="kv-key">安全限位行程</div>
+        <div class="kv-val" id="dRange"></div>
+        <div class="kv-key">官方默认站姿</div>
+        <div class="kv-val" id="dHome"></div>
+      </div>
+    </div>
+
+    <div class="section-card cad-tip-card">
+      <div class="cad-tip-title">🎨 外观特制化建模提示</div>
+      <div class="desc-text" id="dCadTip"></div>
+    </div>
+
+    <div class="nav-arrows">
+      <button class="btn-secondary" id="btnPrev">← 上一颗舵机</button>
+      <button class="btn-secondary" id="btnNext">下一颗舵机 →</button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from './vendor/OrbitControls.js';
+
+    /**
+     * 可自由定制的 7 块第一层外观壳体网格名（用于切换透视 / 实体 / 剥离内构模式）
+     */
+    const SHELL_MESH_NAMES = new Set([
+      'top_head_shell',
+      'bottom_head_shell',
+      'face_part',
+      'noenoeil',
+      'soft_mouth_top',
+      'left_shell',
+      'right_shell',
+      'jaw_soft'
+    ]);
+
+    /**
+     * 零件中文通俗对照（用于鼠标悬停在 3D 模型上时实时告知用户这是什么零件）
+     */
+    const MESH_CN_LABELS = {
+      top_head_shell: '头部上壳 [可自由改外观]',
+      bottom_head_shell: '头部下壳 [可自由改外观]',
+      face_part: '前脸面板 [可改外观·注意留相机/ToF窗]',
+      noenoeil: '眼部装饰环 [可自由改外观]',
+      soft_mouth_top: '软上喙 (TPU) [可改外观]',
+      jaw: '下巴骨架 [嘴部运动件]',
+      jaw_soft: '软下巴喙 (TPU) [可改外观]',
+      left_shell: '躯干左侧外壳 [可自由改外观]',
+      right_shell: '躯干右侧外壳 [可自由改外观]',
+      lens: '前置摄像头镜头',
+      trunk_base: '躯干主承力底座 [核心内骨骼]',
+      np_f970: 'NP-F550 7.4V 锂电池包',
+      yaw2roll: '髋偏航转横滚连接架 [核心内骨骼]',
+      bearing_roll: '髋横滚轴承座 [核心内骨骼]',
+      hip_l: '髋横滚十字架 [核心内骨骼]',
+      upper_leg_left: '左大腿结构件 [核心内骨骼]',
+      upper_leg_right: '右大腿结构件 [核心内骨骼]',
+      leg: '小腿结构件 [核心内骨骼]',
+      ankle_left: '左脚踝支架 [核心内骨骼]',
+      ankle_right: '右脚踝支架 [核心内骨骼]',
+      foot_left: '左脚面 [谨慎微调]',
+      foot_right: '右脚面 [谨慎微调]',
+      sole_left: '左脚底板 [支撑多边形基准]',
+      sole_right: '右脚底板 [支撑多边形基准]',
+      neck: '颈部连杆（内藏 ID 30 & 31 两颗舵机）[核心内骨骼]',
+      neck_pitch: '头俯仰 U 型架 [核心内骨骼]',
+      yaw_roll_motion: '头部偏航转接座 [核心内骨骼]',
+      xl330: '舵机本体 (XL330 / 飞特 HD-1910 安装位)'
+    };
+
+    /**
+     * 全部 15 颗舵机的权威工程参数、物理外壳精确坐标索引 (housingBodyIdx, housingGeomIdx) 与建模避坑说明
+     * 数据 100% 对齐 pollen-robotics/microduck (duck-control/src/model.rs) 与 robot_allcollisions.xml
+     */
+    const SERVO_DATA = [
+      // === 颈 · 头 · 嘴 分支 (30 - 34) ===
+      {
+        id: 30,
+        group: 'head',
+        nameEn: 'neck_pitch',
+        nameCn: '颈部俯仰（下颈关节）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 5,
+        homeDeg: 20.0,
+        minDeg: -90,
+        maxDeg: 60,
+        housingRef: { bodyIdx: 6, geomIdx: 1 },
+        busChain: '头部 HAT → 30(本机) → 31 → 32 → 33 → 34',
+        housingMount: '装在 <code>neck</code>（脖子连杆）下端，随脖子一起前后摆动',
+        drivenPart: '整个脖子 + 整颗脑袋前后探头 / 缩脖（与 ID 31 构成双连杆颈）',
+        role: '控制脖子根部向后仰或向前低头。走路时它保持约 +20° 前倾，跌倒起立或做“俯身用嘴捡东西（GroundPick）”时，靠它大幅前俯把鸟喙送到地面。',
+        cadTip: '脖子向前俯仰可达 60°~90°！修改躯干胸壳（left_shell / right_shell 前上领口）时，领口千万不能收太高或往前凸，否则一低头脖子就会撞碎胸壳。'
+      },
+      {
+        id: 31,
+        group: 'head',
+        nameEn: 'head_pitch',
+        nameCn: '头部俯仰（上颈抬头/低头）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 6,
+        homeDeg: 20.0,
+        minDeg: -90,
+        maxDeg: 90,
+        housingRef: { bodyIdx: 6, geomIdx: 2 },
+        busChain: '头部 HAT → 30 → 31(本机) → 32 → 33 → 34',
+        housingMount: '装在 <code>neck</code>（脖子连杆）上端，驱动 U 型架 <code>neck_pitch</code>',
+        drivenPart: '整颗头部总成上下点头（点头 / 抬头看人 / 低头看球）',
+        role: '负责头部独立的上下俯仰（点头）。配合下方的 ID 30，既能实现“脖子不动只点头”，也能实现“伸长脖子平视前方”的生动鸭子神态。',
+        cadTip: '低头时下巴（jaw）和头下壳（bottom_head_shell）会贴向脖子与胸口。如果你把定制下巴改得很长（比如大嘴鸟/长喙），务必在这里拉到 -60° 检查下巴会不会戳穿胸口！'
+      },
+      {
+        id: 32,
+        group: 'head',
+        nameEn: 'head_yaw',
+        nameCn: '头部偏航（左右转头）',
+        dofType: 'yaw',
+        dofLabel: '偏航 Yaw',
+        rlIndex: 7,
+        homeDeg: 0.0,
+        minDeg: -170,
+        maxDeg: 170,
+        housingRef: { bodyIdx: 8, geomIdx: 1 },
+        busChain: '头部 HAT → 30 → 31 → 32(本机) → 33 → 34',
+        housingMount: '竖装在 <code>yaw_roll_motion</code> 支架内（头壳正中央下方）',
+        drivenPart: '整颗脑袋水平左右旋转（几乎可向后转头看背，±170°）',
+        role: '控制脑袋水平左右扭头（摇头、左顾右盼、扫视寻找球或人）。行程高达 ±170°，是全身转动角度最大的一颗关节。',
+        cadTip: '因为能转 ±170°，穿过脖子进入头壳的电源/总线线束必须留够旋转余量；修改头下壳（bottom_head_shell）底孔边缘时不能缩小颈部转接孔。'
+      },
+      {
+        id: 33,
+        group: 'head',
+        nameEn: 'head_roll',
+        nameCn: '头部横滚（好奇歪头杀）',
+        dofType: 'roll',
+        dofLabel: '横滚 Roll',
+        rlIndex: 8,
+        homeDeg: 0.0,
+        minDeg: -25,
+        maxDeg: 25,
+        housingRef: { bodyIdx: 9, geomIdx: 4 },
+        busChain: '头部 HAT → 30 → 31 → 32 → 33(本机) → 34',
+        housingMount: '装在头部总成内部后侧，舵盘锁在 <code>yaw_roll_motion</code> 上，外壳随头壳一起歪斜',
+        drivenPart: '整颗头壳左右歪头倾斜（±25° 灵动表情核心关节）',
+        role: '让小鸭做出极具生命感的“歪头疑惑 / 好奇卖萌”动作，同时在动态行走转弯时配合微调头部这颗占全身 38% 重量的巨大配重块。',
+        cadTip: '歪头 ±25° 时，头壳左右下腮帮会向下压近肩部/脖子。如果给头壳两侧设计了垂下来的大耳朵、耳机或头盔护腮，拉动滑块到 ±25° 检查是否蹭脖子！'
+      },
+      {
+        id: 34,
+        group: 'head',
+        nameEn: 'mouth',
+        nameCn: '鸟喙开合（张嘴嘎嘎 / 夹取）',
+        dofType: 'beak',
+        dofLabel: '夹爪 Beak',
+        rlIndex: null,
+        homeDeg: 0.0,
+        minDeg: -5,
+        maxDeg: 30,
+        housingRef: { bodyIdx: 9, geomIdx: 2 },
+        busChain: '头部 HAT → 30 → 31 → 32 → 33 → 34(末端)',
+        housingMount: '横装在头壳内部前下方（<code>jaw_soft</code> 腔内右侧）',
+        drivenPart: '下颌骨架 <code>jaw</code> 与软质下喙 <code>jaw_soft</code> 张开 / 闭合（-5° 紧闭 ~ +30° 大张嘴）',
+        role: '第 15 颗舵机！它不参与 14 维强化学习平衡策略，由上层控制独立驱动：嘎嘎叫时同步张嘴说话，俯身到地面时张嘴铲起/夹住小积木和玩具。',
+        cadTip: '因为这颗关节不在 RL 平衡策略里，你改造嘴巴造型时只要不太重，甚至不影响走路平衡！但若保留张嘴功能，需保留内部连杆铰链位与 -5°~+30° 下巴摆动槽口。'
+      },
+
+      // === 左腿分支 (20 - 24) ===
+      {
+        id: 20,
+        group: 'left_leg',
+        nameEn: 'left_hip_yaw',
+        nameCn: '左髋偏航（左腿内外旋转身）',
+        dofType: 'yaw',
+        dofLabel: '偏航 Yaw',
+        rlIndex: 0,
+        homeDeg: 0.0,
+        minDeg: -25,
+        maxDeg: 30,
+        housingRef: { bodyIdx: 0, geomIdx: 2 },
+        busChain: '腹部 HUB → 20(本机) → 21 → 22 → 23 → 24',
+        housingMount: '竖直固定在躯干底座 <code>trunk_base</code> 左前腔内（机身外壳内部）',
+        drivenPart: '整条左腿水平向内扣（-25°）/ 向外八字旋转（+30°）',
+        role: '原地转身与拐弯的核心关节！双足鸭没有轮子，靠支撑脚踩地、髋偏航旋转躯干实现灵巧的原地转向（Spin-in-place）与弧线行走。',
+        cadTip: '这颗舵机藏在躯干壳里面，但下方的 <code>yaw2roll</code> 转架会水平旋转 -25°~+30°。设计身体侧壳（left_shell）底部裤口时，必须留出圆形旋转避让缺口！'
+      },
+      {
+        id: 21,
+        group: 'left_leg',
+        nameEn: 'left_hip_roll',
+        nameCn: '左髋横滚（左腿侧向摆腿/劈叉）',
+        dofType: 'roll',
+        dofLabel: '横滚 Roll',
+        rlIndex: 1,
+        homeDeg: -5.0,
+        minDeg: -22,
+        maxDeg: 22,
+        housingRef: { bodyIdx: 1, geomIdx: 1 },
+        busChain: '腹部 HUB → 20 → 21(本机) → 22 → 23 → 24',
+        housingMount: '装在髋偏航转架 <code>yaw2roll</code> 上（配 22×16×4 薄壁轴承支撑）',
+        drivenPart: '<code>hip_l</code> 及整条左腿向机身外侧抬起 / 向内侧收拢（±22°）',
+        role: '左右重心倒换的灵魂关节！双足迈步时必须先把重心横向摆到支撑脚上，另一只脚才能抬起来；轮滑八字蹬冰（Swizzle）也全靠它。',
+        cadTip: '极其关键的避坑位！左腿外摆 22° 时，大腿上端会向上迎着躯干左下沿翻起。很多新手把身体外壳做得像长裙包住胯部，结果腿一侧摆就直接顶死外壳摔倒！'
+      },
+      {
+        id: 22,
+        group: 'left_leg',
+        nameEn: 'left_hip_pitch',
+        nameCn: '左髋俯仰（左大腿前后迈步）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 2,
+        homeDeg: -26.2,
+        minDeg: -90,
+        maxDeg: 90,
+        housingRef: { bodyIdx: 3, geomIdx: 2 },
+        busChain: '腹部 HUB → 20 → 21 → 22(本机) → 23 → 24',
+        housingMount: '嵌在左大腿 <code>upper_leg_left</code> 上端槽内，舵盘反锁在 <code>hip_l</code> 上，外壳随大腿摆动',
+        drivenPart: '左大腿、小腿与左脚整体向前踢腿 / 向后蹬地（±90°）',
+        role: '前进后退迈步、坐下（Sit）、蹲起和踢球的主力驱动关节。默认站姿微屈 -26.2°，让膝踝形成有弹性的“弹簧腿”构型。',
+        cadTip: '注意大腿 <code>upper_leg_left</code> 同时包裹着 ID 22（上）和 ID 23（下）两颗舵机，受力极大，属于核心内骨骼，强烈建议保留原结构（或仅在外侧贴超薄装饰片）。'
+      },
+      {
+        id: 23,
+        group: 'left_leg',
+        nameEn: 'left_knee',
+        nameCn: '左膝俯仰（左膝弯曲/伸直）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 3,
+        homeDeg: -0.3,
+        minDeg: -90,
+        maxDeg: 90,
+        housingRef: { bodyIdx: 3, geomIdx: 1 },
+        busChain: '腹部 HUB → 20 → 21 → 22 → 23(本机) → 24',
+        housingMount: '嵌在左大腿 <code>upper_leg_left</code> 下端槽内，驱动左小腿 <code>leg</code>',
+        drivenPart: '左小腿与左脚前后屈伸（调节机身高度、抬脚越障与落地缓冲）',
+        role: '配合髋俯仰和脚踝调节腿长、抬脚离地（步高约 1.5~2 cm），并在跌倒自恢复（StandUp）时把腿折叠收拢再蹬地撑起全身。',
+        cadTip: '坐下休息（Rest Pose）时膝盖会折到接近 89° 极限角，大腿和小腿后侧几乎贴合，切勿在腿肚子后侧加凸起装饰块，否则坐不下也翻不起身。'
+      },
+      {
+        id: 24,
+        group: 'left_leg',
+        nameEn: 'left_ankle',
+        nameCn: '左踝俯仰（左脚掌勾脚/绷脚）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 4,
+        homeDeg: 26.0,
+        minDeg: -90,
+        maxDeg: 90,
+        housingRef: { bodyIdx: 4, geomIdx: 1 },
+        busChain: '腹部 HUB → 20 → 21 → 22 → 23 → 24(末端)',
+        housingMount: '嵌在左小腿 <code>leg</code> 下端，舵盘带动左踝支架 <code>ankle_left</code> 与左脚掌',
+        drivenPart: '左脚掌（<code>foot_left</code> + <code>sole_left</code>）前后俯仰，维持站立前后平衡',
+        role: '像人的脚腕一样时刻微调前后俯仰力矩，防止 25 cm 高的机身往前扑或往后仰倒（正是因为整机重心必须落在它正上方，官方特意将站姿前移了 5 mm）。',
+        cadTip: '你可以把脚背（<code>foot_left</code>）改成鸭蹼、机械爪或运动鞋造型，但脚底板（<code>sole_left</code> 54×41 mm）最好保持平整同尺寸，否则支撑面缩小会大幅增加重训难度。'
+      },
+
+      // === 右腿分支 (10 - 14) ===
+      {
+        id: 10,
+        group: 'right_leg',
+        nameEn: 'right_hip_yaw',
+        nameCn: '右髋偏航（右腿内外旋转身）',
+        dofType: 'yaw',
+        dofLabel: '偏航 Yaw',
+        rlIndex: 9,
+        homeDeg: 0.0,
+        minDeg: -30,
+        maxDeg: 25,
+        housingRef: { bodyIdx: 0, geomIdx: 4 },
+        busChain: '腹部 HUB → 10(本机) → 11 → 12 → 13 → 14',
+        housingMount: '竖直固定在躯干底座 <code>trunk_base</code> 右前腔内（与左腿 ID 20 左右对称）',
+        drivenPart: '整条右腿水平向外八字旋转（-30°）/ 向内扣（+25°）',
+        role: '右腿水平旋转关节，与左腿 ID 20 镜像配合完成原地转身、侧向修正与曲线行走。',
+        cadTip: '与左侧对称：修改右侧躯干外壳（<code>right_shell</code>）下缘时，确保右髋转架在 -30°~+25° 旋转时完全无刮擦。'
+      },
+      {
+        id: 11,
+        group: 'right_leg',
+        nameEn: 'right_hip_roll',
+        nameCn: '右髋横滚（右腿侧向摆腿/劈叉）',
+        dofType: 'roll',
+        dofLabel: '横滚 Roll',
+        rlIndex: 10,
+        homeDeg: 5.0,
+        minDeg: -22,
+        maxDeg: 22,
+        housingRef: { bodyIdx: 10, geomIdx: 1 },
+        busChain: '腹部 HUB → 10 → 11(本机) → 12 → 13 → 14',
+        housingMount: '装在右侧髋转架 <code>bearing_roll</code> 上',
+        drivenPart: '<code>hip_l_2</code> 及整条右腿向机身外侧抬起 / 向内侧收拢（±22°）',
+        role: '控制右腿侧向开合，负责步行周期的左右重心转移（摇摆鸭步的来源）与侧向推搡恢复平衡。',
+        cadTip: '站姿时左右髋 roll 各向外微张 5°（左 -5° / 右 +5°）。设计右侧躯干下摆时同样要给右大腿上端留足 22° 外翻净空。'
+      },
+      {
+        id: 12,
+        group: 'right_leg',
+        nameEn: 'right_hip_pitch',
+        nameCn: '右髋俯仰（右大腿前后迈步）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 11,
+        homeDeg: 26.2,
+        minDeg: -90,
+        maxDeg: 90,
+        housingRef: { bodyIdx: 12, geomIdx: 2 },
+        busChain: '腹部 HUB → 10 → 11 → 12(本机) → 13 → 14',
+        housingMount: '嵌在右大腿 <code>upper_leg_right</code> 上端，随右大腿摆动',
+        drivenPart: '右大腿、右小腿与右脚整体前后摆腿迈步（镜像轴向，站姿 +26.2°）',
+        role: '右腿前后迈步、蹲起、右脚踢球（BallKick）的主发力关节。注意左右腿镜像装配，正负号与左腿 ID 22 刚好相反。',
+        cadTip: '右大腿与左大腿镜像对称，若在腿外侧增加装甲片，左右两侧重量务必对称，避免整机重心左右偏斜。'
+      },
+      {
+        id: 13,
+        group: 'right_leg',
+        nameEn: 'right_knee',
+        nameCn: '右膝俯仰（右膝弯曲/伸直）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 12,
+        homeDeg: 0.3,
+        minDeg: -90,
+        maxDeg: 90,
+        housingRef: { bodyIdx: 12, geomIdx: 0 },
+        busChain: '腹部 HUB → 10 → 11 → 12 → 13(本机) → 14',
+        housingMount: '嵌在右大腿 <code>upper_leg_right</code> 下端，驱动右小腿 <code>leg_2</code>',
+        drivenPart: '右小腿与右脚屈伸摆动（镜像轴向，站姿 +0.3°）',
+        role: '负责右腿抬脚离地、缓冲吸能以及跌倒起身时的折叠蓄力。',
+        cadTip: '右小腿内部走线从 ID 13 穿向脚踝 ID 14，活动幅度大，切勿更改腿部过线槽圆角，以免磨断 3P 舵机线。'
+      },
+      {
+        id: 14,
+        group: 'right_leg',
+        nameEn: 'right_ankle',
+        nameCn: '右踝俯仰（右脚掌勾脚/绷脚）',
+        dofType: 'pitch',
+        dofLabel: '俯仰 Pitch',
+        rlIndex: 13,
+        homeDeg: -26.0,
+        minDeg: -90,
+        maxDeg: 90,
+        housingRef: { bodyIdx: 13, geomIdx: 0 },
+        busChain: '腹部 HUB → 10 → 11 → 12 → 13 → 14(末端)',
+        housingMount: '嵌在右小腿 <code>leg_2</code> 下端，驱动右踝 <code>ankle_right</code> 与右脚掌',
+        drivenPart: '右脚掌（<code>foot_right</code> + <code>sole_right</code>）前后俯仰（站姿 -26.0°）',
+        role: '右腿末端支撑与姿态闭环控制关节，与左踝 ID 24 共同承担整机前后俯仰抗扰与落地顺应缓冲。',
+        cadTip: '脚掌前滚翻（Roulade）着地瞬间冲击较大，建议脚掌和脚踝件保持高填充率（≥40%）打印，确保结实耐摔。'
+      }
+    ];
+
+    const SERVO_BY_ID = Object.fromEntries(SERVO_DATA.map(s => [s.id, s]));
+
+    // Three.js 场景初始化
+    const viewportEl = document.getElementById('viewport');
+    const canvas = document.getElementById('canvas3d');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0f17);
+
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 10);
+    camera.up.set(0, 0, 1); // Z 轴向上（与 MuJoCo 躯干系一致：X 前 · Y 左 · Z 上）
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    function setOverviewCam() {
+      camera.position.set(0.46, -0.44, 0.30);
+      controls.target.set(0.01, 0, 0.13);
+      controls.update();
+    }
+    setOverviewCam();
+
+    // 灯光系统
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.25));
+    const dirKey = new THREE.DirectionalLight(0xffffff, 1.5);
+    dirKey.position.set(0.6, -0.7, 1.0);
+    scene.add(dirKey);
+    const dirFill = new THREE.DirectionalLight(0x60a5fa, 0.65);
+    dirFill.position.set(-0.7, 0.6, 0.4);
+    scene.add(dirFill);
+    const dirRim = new THREE.DirectionalLight(0xff8c5a, 0.45);
+    dirRim.position.set(-0.3, -0.6, -0.2);
+    scene.add(dirRim);
+
+    // 地面参考网格与前方箭头
+    const grid = new THREE.GridHelper(0.6, 12, 0x334155, 0x1e293b);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = 0.0;
+    scene.add(grid);
+
+    const frontArrow = new THREE.ArrowHelper(
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(0.14, 0, 0.001),
+      0.08,
+      0x38bdf8,
+      0.018,
+      0.012
+    );
+    scene.add(frontArrow);
+
+    const robotRoot = new THREE.Group();
+    scene.add(robotRoot);
+
+    // 关节旋转轴 3D 指示环（Axis Gizmo）
+    const axisGizmo = new THREE.Group();
+    const ringGeo = new THREE.TorusGeometry(0.030, 0.0018, 12, 48);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, depthTest: false, transparent: true, opacity: 0.95 });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.renderOrder = 10;
+    axisGizmo.add(ringMesh);
+
+    const axisLineGeo = new THREE.CylinderGeometry(0.0016, 0.0016, 0.075, 10);
+    axisLineGeo.rotateX(Math.PI / 2); // 沿局部 Z 轴延伸
+    const axisLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, depthTest: false, transparent: true, opacity: 0.85 });
+    const axisLineMesh = new THREE.Mesh(axisLineGeo, axisLineMat);
+    axisLineMesh.renderOrder = 10;
+    axisGizmo.add(axisLineMesh);
+
+    const coneGeo = new THREE.ConeGeometry(0.005, 0.014, 12);
+    coneGeo.rotateX(Math.PI / 2);
+    coneGeo.translate(0, 0, 0.041);
+    const coneMesh = new THREE.Mesh(coneGeo, axisLineMat);
+    coneMesh.renderOrder = 10;
+    axisGizmo.add(coneMesh);
+
+    axisGizmo.visible = false;
+    scene.add(axisGizmo);
+
+    // 状态变量
+    let mjModel = null;
+    const bodyNodes = [];          // index -> { bodyData, node, pivot, inner, meshes: [] }
+    const jointMap = {};           // servoId -> { bodyIdx, pivot, axis, minRad, maxRad }
+    const housingMeshById = {};    // servoId -> THREE.Mesh (对应的那颗物理舵机网格)
+    const allPickableMeshes = [];  // 用于 Raycaster 拾取
+    const currentDeg = {};         // servoId -> 当前角度（度）
+
+    let selectedId = 30;
+    let shellMode = 'xray';        // 'xray' | 'solid' | 'hidden'
+    let autoSweep = true;
+    let sweepPhase = 0;
+    let lastTime = performance.now();
+
+    // 初始化默认站姿角度
+    SERVO_DATA.forEach(s => {
+      currentDeg[s.id] = s.homeDeg;
+    });
+
+    // 构建左侧分组列表
+    function buildSidebarList() {
+      const container = document.getElementById('servoList');
+      const groups = [
+        { key: 'head', title: '颈 · 头 · 嘴 分支', badge: 'ID 30 → 34 (5颗)' },
+        { key: 'left_leg', title: '左腿分支', badge: 'ID 20 → 24 (5颗)' },
+        { key: 'right_leg', title: '右腿分支', badge: 'ID 10 → 14 (5颗)' }
+      ];
+
+      container.innerHTML = '';
+      groups.forEach(grp => {
+        const header = document.createElement('div');
+        header.className = 'group-title';
+        header.innerHTML = `<span>${grp.title}</span><span class="chain-badge">${grp.badge}</span>`;
+        container.appendChild(header);
+
+        SERVO_DATA.filter(s => s.group === grp.key).forEach(s => {
+          const item = document.createElement('div');
+          item.className = 'servo-item' + (s.id === selectedId ? ' active' : '');
+          item.dataset.id = s.id;
+          item.innerHTML = `
+            <div class="id-pill">${s.id}</div>
+            <div class="item-main">
+              <div class="item-cn">${s.nameCn.split('（')[0]}</div>
+              <div class="item-en">${s.nameEn}</div>
+            </div>
+            <span class="dof-tag dof-${s.dofType}">${s.dofLabel.split(' ')[0]}</span>
+          `;
+          item.addEventListener('click', () => selectServo(s.id, true));
+          container.appendChild(item);
+        });
+      });
+    }
+
+    // 加载压缩网格与运动学树
+    async function loadRobotModel() {
+      const [mj, bin] = await Promise.all([
+        fetch('./model/model.json').then(r => r.json()),
+        fetch('./model/meshes.bin').then(r => r.arrayBuffer())
+      ]);
+      mjModel = mj;
+
+      // 反量化顶点构建 BufferGeometry
+      const geometries = {};
+      for (const [name, m] of Object.entries(mj.meshes)) {
+        const q = new Int16Array(bin, m.voff, m.nverts * 3);
+        const pos = new Float32Array(m.nverts * 3);
+        for (let i = 0; i < m.nverts; i++) {
+          for (let k = 0; k < 3; k++) {
+            const span = (m.bbox_max[k] - m.bbox_min[k]) || 1;
+            pos[i * 3 + k] = m.bbox_min[k] + ((q[i * 3 + k] + 32768) / 65535) * span;
+          }
+        }
+        const idx = m.index_bytes === 2
+          ? new Uint16Array(bin, m.ioff, m.ntris * 3)
+          : new Uint32Array(bin, m.ioff, m.ntris * 3);
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geom.setIndex(new THREE.BufferAttribute(idx, 1));
+        geom.computeVertexNormals();
+        geometries[name] = geom;
+      }
+
+      // 构建反向查找表：`${bodyIdx}:${geomIdx}` -> servoId
+      const housingLookup = {};
+      SERVO_DATA.forEach(s => {
+        housingLookup[`${s.housingRef.bodyIdx}:${s.housingRef.geomIdx}`] = s.id;
+      });
+
+      const mjQuat = q => new THREE.Quaternion(q[1], q[2], q[3], q[0]);
+
+      mj.bodies.forEach((b, bodyIdx) => {
+        const node = new THREE.Group();
+        node.name = b.name;
+        node.position.set(...b.pos);
+        node.quaternion.copy(mjQuat(b.quat));
+
+        let inner = node;
+        let pivot = null;
+        if (b.joint) {
+          pivot = new THREE.Group();
+          pivot.name = 'joint_' + b.joint.name;
+          node.add(pivot);
+          inner = pivot;
+          if (b.joint.id != null) {
+            jointMap[b.joint.id] = {
+              bodyIdx,
+              pivot,
+              axis: new THREE.Vector3(...b.joint.axis).normalize(),
+              minRad: b.joint.range[0],
+              maxRad: b.joint.range[1]
+            };
+          }
+        }
+
+        const bodyMeshes = [];
+        b.geoms.forEach((g, geomIdx) => {
+          const baseColor = new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]);
+          const mat = new THREE.MeshStandardMaterial({
+            color: baseColor.clone(),
+            roughness: 0.52,
+            metalness: g.mesh === 'xl330' ? 0.25 : 0.06,
+            transparent: false,
+            opacity: 1.0
+          });
+
+          const mesh = new THREE.Mesh(geometries[g.mesh], mat);
+          mesh.position.set(...g.pos);
+          mesh.quaternion.copy(mjQuat(g.quat));
+
+          const servoHousingId = housingLookup[`${bodyIdx}:${geomIdx}`] ?? null;
+          mesh.userData = {
+            meshName: g.mesh,
+            bodyIdx,
+            geomIdx,
+            baseColor,
+            isShell: SHELL_MESH_NAMES.has(g.mesh),
+            servoHousingId,
+            bodyJointId: b.joint ? b.joint.id : null
+          };
+
+          if (servoHousingId != null) {
+            housingMeshById[servoHousingId] = mesh;
+          }
+
+          inner.add(mesh);
+          bodyMeshes.push(mesh);
+          allPickableMeshes.push(mesh);
+        });
+
+        bodyNodes.push({ bodyData: b, node, pivot, inner, meshes: bodyMeshes });
+        if (b.parent < 0) {
+          robotRoot.add(node);
+        } else {
+          bodyNodes[b.parent].inner.add(node);
+        }
+      });
+
+      // 将脚底最低点自动贴齐 Z=0 网格面
+      applyAllJointAngles();
+      robotRoot.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(robotRoot);
+      robotRoot.position.z = -box.min.z;
+
+      document.getElementById('loadingOverlay').style.display = 'none';
+      selectServo(selectedId, false);
+    }
+
+    // 计算某个 body 的所有子孙 body 集合（即该关节旋转时被带着一起运动的所有刚体）
+    function getSubtreeBodySet(startBodyIdx) {
+      const set = new Set([startBodyIdx]);
+      let added = true;
+      while (added) {
+        added = false;
+        mjModel.bodies.forEach((b, idx) => {
+          if (!set.has(idx) && set.has(b.parent)) {
+            set.add(idx);
+            added = true;
+          }
+        });
+      }
+      return set;
+    }
+
+    // 更新全部网格的材质高亮与透视效果
+    function updateVisualMaterials() {
+      if (!mjModel) return;
+      const jInfo = jointMap[selectedId];
+      const drivenBodies = jInfo ? getSubtreeBodySet(jInfo.bodyIdx) : new Set();
+
+      allPickableMeshes.forEach(mesh => {
+        const u = mesh.userData;
+        const mat = mesh.material;
+
+        // 1. 当前选中的那颗物理舵机本体：最醒目的发光琥珀橙，永不隐藏
+        if (u.servoHousingId === selectedId) {
+          mesh.visible = true;
+          mat.color.setHex(0xff6b2b);
+          mat.emissive.setHex(0x8a2be2);
+          mat.emissive.setRGB(0.42, 0.12, 0.02);
+          mat.transparent = false;
+          mat.opacity = 1.0;
+          mat.depthWrite = true;
+          return;
+        }
+
+        // 2. 处理可定制外壳的隐藏模式
+        if (u.isShell && shellMode === 'hidden') {
+          mesh.visible = false;
+          return;
+        }
+        mesh.visible = true;
+
+        const isDriven = drivenBodies.has(u.bodyIdx);
+
+        if (isDriven) {
+          // 被当前舵机带动的下游部位：叠加电光青蓝色调
+          mat.color.copy(u.baseColor).lerp(new THREE.Color(0x38bdf8), 0.58);
+          mat.emissive.setRGB(0.03, 0.10, 0.16);
+          if (u.isShell && shellMode === 'xray') {
+            mat.transparent = true;
+            mat.opacity = 0.34;
+            mat.depthWrite = false;
+          } else {
+            mat.transparent = false;
+            mat.opacity = 1.0;
+            mat.depthWrite = true;
+          }
+        } else {
+          // 不随当前关节转动的上游静止部位：压暗作背景参照
+          mat.color.copy(u.baseColor).lerp(new THREE.Color(0x334155), 0.55);
+          mat.emissive.setRGB(0, 0, 0);
+          if (u.isShell && shellMode === 'xray') {
+            mat.transparent = true;
+            mat.opacity = 0.20;
+            mat.depthWrite = false;
+          } else {
+            mat.transparent = true;
+            mat.opacity = shellMode === 'xray' ? 0.52 : 0.72;
+            mat.depthWrite = true;
+          }
+        }
+      });
+    }
+
+    // 应用当前所有关节角度并更新 3D 旋转轴环位置
+    function applyAllJointAngles() {
+      for (const [idStr, j] of Object.entries(jointMap)) {
+        const deg = currentDeg[idStr] ?? 0;
+        const rad = THREE.MathUtils.degToRad(deg);
+        j.pivot.quaternion.setFromAxisAngle(j.axis, rad);
+      }
+    }
+
+    function updateAxisGizmoAndPin() {
+      const j = jointMap[selectedId];
+      const housing = housingMeshById[selectedId];
+      const pin = document.getElementById('pinLabel');
+
+      if (!j || !housing) {
+        axisGizmo.visible = false;
+        pin.style.display = 'none';
+        return;
+      }
+
+      robotRoot.updateMatrixWorld(true);
+
+      // 将黄色旋转轴环放到关节枢轴的世界坐标，并对齐旋转轴到局部 Z 轴
+      const pivotWorldPos = new THREE.Vector3();
+      j.pivot.getWorldPosition(pivotWorldPos);
+
+      const parentQuat = new THREE.Quaternion();
+      j.pivot.parent.getWorldQuaternion(parentQuat);
+      const worldAxis = j.axis.clone().applyQuaternion(parentQuat).normalize();
+
+      axisGizmo.position.copy(pivotWorldPos);
+      axisGizmo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldAxis);
+      axisGizmo.visible = true;
+
+      // 将悬浮标签钉在那颗发光舵机外壳的几何中心
+      housing.geometry.computeBoundingBox();
+      const center = new THREE.Vector3();
+      housing.geometry.boundingBox.getCenter(center);
+      housing.localToWorld(center);
+
+      const projected = center.clone().project(camera);
+      if (projected.z < 1) {
+        const x = (projected.x * 0.5 + 0.5) * canvas.clientWidth;
+        const y = (-projected.y * 0.5 + 0.5) * canvas.clientHeight;
+        pin.style.display = 'block';
+        pin.style.left = `${x}px`;
+        pin.style.top = `${y}px`;
+      } else {
+        pin.style.display = 'none';
+      }
+    }
+
+    // 选中某颗舵机并同步右侧档案面板
+    function selectServo(id, resetOthersToHome = false) {
+      const info = SERVO_BY_ID[id];
+      if (!info) return;
+
+      if (resetOthersToHome && selectedId !== id) {
+        // 切换舵机时，将上一颗演示中的舵机恢复到默认站姿角，避免姿势拧麻花干扰观察
+        const prev = SERVO_BY_ID[selectedId];
+        if (prev) currentDeg[prev.id] = prev.homeDeg;
+      }
+
+      selectedId = id;
+      sweepPhase = 0;
+
+      // 左侧高亮
+      document.querySelectorAll('.servo-item').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.id) === id);
+      });
+      const activeItem = document.querySelector(`.servo-item[data-id="${id}"]`);
+      if (activeItem) activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+      // 3D 浮动标签文字
+      const shortCn = info.nameCn.split('（')[0];
+      document.getElementById('pinLabel').textContent = `ID ${info.id} · ${shortCn}`;
+
+      // 右侧档案详情
+      document.getElementById('dId').textContent = `ID ${info.id}`;
+      const policyEl = document.getElementById('dPolicy');
+      if (info.rlIndex !== null) {
+        policyEl.textContent = `RL 动作空间 #${info.rlIndex}`;
+        policyEl.className = 'policy-badge';
+      } else {
+        policyEl.textContent = '独立控制（不进 14D 策略）';
+        policyEl.className = 'policy-badge non-rl';
+      }
+
+      document.getElementById('dNameCn').textContent = info.nameCn;
+      document.getElementById('dNameEn').textContent = `${info.nameEn} · ${info.dofLabel}`;
+      document.getElementById('dRole').textContent = info.role;
+      document.getElementById('dBus').innerHTML = info.busChain;
+      document.getElementById('dHousingMount').innerHTML = info.housingMount;
+      document.getElementById('dDrivenPart').innerHTML = info.drivenPart;
+      document.getElementById('dRange').textContent = `${info.minDeg}° ~ +${info.maxDeg}°`;
+      document.getElementById('dHome').textContent = `${info.homeDeg >= 0 ? '+' : ''}${info.homeDeg.toFixed(1)}°`;
+      document.getElementById('dCadTip').innerHTML = info.cadTip;
+
+      const slider = document.getElementById('angleSlider');
+      slider.min = info.minDeg;
+      slider.max = info.maxDeg;
+      slider.value = currentDeg[id];
+      document.getElementById('tickMin').textContent = `${info.minDeg}°`;
+      document.getElementById('tickHome').textContent = `站姿 ${info.homeDeg >= 0 ? '+' : ''}${info.homeDeg}°`;
+      document.getElementById('tickMax').textContent = `+${info.maxDeg}°`;
+      document.getElementById('dAngleText').textContent = `${currentDeg[id] >= 0 ? '+' : ''}${currentDeg[id].toFixed(1)}°`;
+
+      applyAllJointAngles();
+      updateVisualMaterials();
+    }
+
+    // 聚焦相机到当前选中的舵机
+    function focusSelectedServo() {
+      const housing = housingMeshById[selectedId];
+      if (!housing) return;
+      robotRoot.updateMatrixWorld(true);
+      housing.geometry.computeBoundingBox();
+      const target = new THREE.Vector3();
+      housing.geometry.boundingBox.getCenter(target);
+      housing.localToWorld(target);
+
+      const offset = camera.position.clone().sub(controls.target).normalize().multiplyScalar(0.28);
+      camera.position.copy(target).add(offset);
+      controls.target.copy(target);
+      controls.update();
+    }
+
+    // 绑定 UI 控件事件
+    document.getElementById('shellModeGroup').addEventListener('click', e => {
+      const btn = e.target.closest('.tool-btn');
+      if (!btn) return;
+      shellMode = btn.dataset.shell;
+      document.querySelectorAll('#shellModeGroup .tool-btn').forEach(b => b.classList.toggle('active', b === btn));
+      updateVisualMaterials();
+    });
+
+    const btnSweep = document.getElementById('btnToggleSweep');
+    function setAutoSweep(on) {
+      autoSweep = on;
+      btnSweep.classList.toggle('playing', on);
+      btnSweep.textContent = on ? '⏸ 暂停往复摆动演示' : '▶ 开启自动往复演示';
+    }
+    btnSweep.addEventListener('click', () => setAutoSweep(!autoSweep));
+
+    document.getElementById('angleSlider').addEventListener('input', e => {
+      setAutoSweep(false);
+      const val = Number(e.target.value);
+      currentDeg[selectedId] = val;
+      document.getElementById('dAngleText').textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)}°`;
+      applyAllJointAngles();
+    });
+
+    document.getElementById('btnResetJoint').addEventListener('click', () => {
+      setAutoSweep(false);
+      const info = SERVO_BY_ID[selectedId];
+      currentDeg[selectedId] = info.homeDeg;
+      document.getElementById('angleSlider').value = info.homeDeg;
+      document.getElementById('dAngleText').textContent = `${info.homeDeg >= 0 ? '+' : ''}${info.homeDeg.toFixed(1)}°`;
+      applyAllJointAngles();
+    });
+
+    document.getElementById('btnHomePose').addEventListener('click', () => {
+      setAutoSweep(false);
+      SERVO_DATA.forEach(s => { currentDeg[s.id] = s.homeDeg; });
+      selectServo(selectedId, false);
+    });
+
+    document.getElementById('btnZeroPose').addEventListener('click', () => {
+      setAutoSweep(false);
+      SERVO_DATA.forEach(s => { currentDeg[s.id] = 0; });
+      selectServo(selectedId, false);
+    });
+
+    document.getElementById('btnFocus').addEventListener('click', focusSelectedServo);
+    document.getElementById('btnOverview').addEventListener('click', setOverviewCam);
+
+    function stepServo(delta) {
+      const idx = SERVO_DATA.findIndex(s => s.id === selectedId);
+      const nextIdx = (idx + delta + SERVO_DATA.length) % SERVO_DATA.length;
+      selectServo(SERVO_DATA[nextIdx].id, true);
+    }
+    document.getElementById('btnPrev').addEventListener('click', () => stepServo(-1));
+    document.getElementById('btnNext').addEventListener('click', () => stepServo(1));
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); stepServo(1); }
+      else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); stepServo(-1); }
+      else if (e.key === ' ') { e.preventDefault(); setAutoSweep(!autoSweep); }
+    });
+
+    // 3D 模型鼠标悬停与点击拾取（Raycaster）
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    canvas.addEventListener('pointerdown', e => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    function pickFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const visibleMeshes = allPickableMeshes.filter(m => m.visible);
+      return raycaster.intersectObjects(visibleMeshes, false);
+    }
+
+    canvas.addEventListener('pointermove', e => {
+      if (!mjModel) return;
+      const hits = pickFromEvent(e);
+      const tip = document.getElementById('hoverTip');
+      if (hits.length > 0) {
+        const u = hits[0].object.userData;
+        const partLabel = MESH_CN_LABELS[u.meshName] || u.meshName;
+        if (u.servoHousingId != null) {
+          const s = SERVO_BY_ID[u.servoHousingId];
+          tip.textContent = `🎯 舵机本体：ID ${s.id} · ${s.nameCn}（单击选中）`;
+        } else {
+          // 向上查找最近的带关节 body
+          let bIdx = u.bodyIdx;
+          let jId = null;
+          while (bIdx >= 0) {
+            const jb = mjModel.bodies[bIdx].joint;
+            if (jb && jb.id != null) { jId = jb.id; break; }
+            bIdx = mjModel.bodies[bIdx].parent;
+          }
+          const suffix = jId != null ? ` → 受控于 ID ${jId} (${SERVO_BY_ID[jId].nameCn.split('（')[0]})` : ' → 躯干基座';
+          tip.textContent = `🧩 零件：${partLabel}${suffix}`;
+        }
+      } else {
+        tip.textContent = '💡 鼠标左键旋转 · 右键平移 · 滚轮缩放 · 单击模型零件可直接选中驱动它的舵机';
+      }
+    });
+
+    canvas.addEventListener('pointerup', e => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 5 || !mjModel) return; // 拖拽旋转视角时不触发点选
+      const hits = pickFromEvent(e);
+      if (!hits.length) return;
+      const u = hits[0].object.userData;
+      if (u.servoHousingId != null) {
+        selectServo(u.servoHousingId, true);
+        return;
+      }
+      let bIdx = u.bodyIdx;
+      while (bIdx >= 0) {
+        const jb = mjModel.bodies[bIdx].joint;
+        if (jb && jb.id != null) {
+          selectServo(jb.id, true);
+          return;
+        }
+        bIdx = mjModel.bodies[bIdx].parent;
+      }
+    });
+
+    // 自适应画布尺寸与主渲染循环
+    function resizeRenderer() {
+      const w = viewportEl.clientWidth;
+      const h = viewportEl.clientHeight;
+      if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+    }
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      resizeRenderer();
+
+      if (autoSweep && mjModel) {
+        const info = SERVO_BY_ID[selectedId];
+        if (info) {
+          sweepPhase += dt * 2.2;
+          // 在真实限位的 65% 安全展示幅度内平滑正弦摆动，既看清动作又不过度折叠穿模
+          const span = (info.maxDeg - info.minDeg) * 0.36;
+          const mid = THREE.MathUtils.clamp(info.homeDeg, info.minDeg + span * 0.6, info.maxDeg - span * 0.6);
+          const deg = THREE.MathUtils.clamp(mid + Math.sin(sweepPhase) * span, info.minDeg, info.maxDeg);
+          currentDeg[selectedId] = deg;
+          document.getElementById('angleSlider').value = deg;
+          document.getElementById('dAngleText').textContent = `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
+          applyAllJointAngles();
+        }
+      }
+
+      controls.update();
+      if (mjModel) updateAxisGizmoAndPin();
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    buildSidebarList();
+    loadRobotModel();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
